@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>LAEL STUDIO — REGISTRO DE SALIDAS</title>
+  <title>LAEL STUDIO — PARÁMETROS MÁQUINA</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet">
@@ -28,17 +28,15 @@
           colors: {
             abBg: '#F0F0F0',
             abPanel: '#D4D4D4',
-            abAccent: '#F54927',
-            abBlack: '#000000',
-            abMuted: '#888888',
-            abLight: '#E4E4E4'
+            abAccent: '#E8FF00',
+            abAccentHover: '#D4EA00',
+            abBlack: '#000000'
           }
         }
       }
     };
   </script>
   <style>
-    /* Sharp, flat Ableton Live inspired industrial UI */
     * {
       border-radius: 0px !important;
       box-shadow: none !important;
@@ -63,22 +61,23 @@
       transition: background-color 0.08s linear, color 0.08s linear;
     }
     .ab-btn:hover { background-color: #C4C4C4; }
-    .ab-btn:active { background-color: #F54927; color: #000000; }
+    .ab-btn:active { background-color: #E8FF00; color: #000000; }
 
     .ab-btn-accent {
-      background-color: #F54927;
+      background-color: #E8FF00;
       color: #000000;
       border: 1px solid #000000;
       cursor: pointer;
       user-select: none;
     }
-    .ab-btn-accent:hover { background-color: #E03E1E; }
-    .ab-btn-accent:active { background-color: #000000; color: #F54927; }
+    .ab-btn-accent:hover { background-color: #D4EA00; }
+    .ab-btn-accent:active { background-color: #000000; color: #E8FF00; }
 
     .ab-btn-active {
-      background-color: #F54927 !important;
+      background-color: #E8FF00 !important;
       color: #000000 !important;
       border: 1px solid #000000 !important;
+      font-weight: 700;
     }
 
     .ab-input {
@@ -90,8 +89,8 @@
       width: 100%;
     }
     .ab-input:focus {
-      border-color: #F54927;
-      background-color: #FFF8F6;
+      border-color: #000000;
+      background-color: #FCFFE0;
     }
 
     .ab-panel {
@@ -110,19 +109,18 @@
     ::-webkit-scrollbar-track { background: #F0F0F0; border: 1px solid #888888; }
     ::-webkit-scrollbar-thumb { background: #000000; }
 
-    input[type="color"] {
-      -webkit-appearance: none;
-      appearance: none;
-      border: 1px solid #000000;
-      padding: 0;
-      background: none;
-      cursor: pointer;
+    @media print {
+      header, .no-print { display: none !important; }
+      body { background: #FFFFFF !important; }
+      .ab-panel, .ab-subpanel { background: #FFFFFF !important; }
     }
-    input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
-    input[type="color"]::-webkit-color-swatch { border: none; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
+
+  <!-- Hidden file inputs for Photos & Camera -->
+  <input id="photoFileInput" type="file" accept="image/*" multiple class="hidden" onchange="handlePhotoFileSelected(event)">
+  <input id="photoCameraInput" type="file" accept="image/*" capture="environment" class="hidden" onchange="handlePhotoFileSelected(event)">
 
   <!-- ==================== TOP BAR ==================== -->
   <header class="sticky top-0 z-40 bg-abPanel border-b border-black">
@@ -131,481 +129,511 @@
         <div class="w-4 h-4 bg-abAccent border border-black shrink-0"></div>
         <div>
           <h1 class="text-[12px] tracking-wider uppercase leading-none font-bold">
-            LAEL STUDIO — REGISTRO DE SALIDAS
+            LAEL STUDIO — PARÁMETROS MÁQUINA
           </h1>
           <div class="text-[10px] text-black/70 uppercase mt-0.5 flex items-center gap-2">
             <span id="currentDateLabel">--/--/----</span>
             <span>|</span>
-            <span id="syncIndicator" class="uppercase">SHEETS: LOCAL</span>
+            <span id="syncIndicator" class="uppercase">SHEETS: CONECTADO</span>
           </div>
         </div>
       </div>
 
-      <nav class="flex flex-wrap items-center gap-1 w-full lg:w-auto">
-        <button id="tabBtnRegistro" type="button" onclick="switchView('registro')"
-          class="ab-btn ab-btn-active flex-1 lg:flex-none px-2.5 py-1.5 text-[10px] uppercase tracking-wider">
-          REGISTRO
+      <nav class="grid grid-cols-3 sm:flex sm:flex-wrap items-center gap-1 w-full lg:w-auto">
+        <button id="tabBtnSession" type="button" onclick="switchView('session')"
+          class="ab-btn ab-btn-active w-full sm:w-auto lg:flex-none px-2 py-1.5 text-[10px] uppercase tracking-wider truncate">
+          01 SESIÓN
         </button>
-        <button id="tabBtnStock" type="button" onclick="switchView('stock')"
-          class="ab-btn flex-1 lg:flex-none px-2.5 py-1.5 text-[10px] uppercase tracking-wider">
-          STOCK
-        </button>
-        <button id="tabBtnFacturas" type="button" onclick="switchView('facturas')"
-          class="ab-btn flex-1 lg:flex-none px-2.5 py-1.5 text-[10px] uppercase tracking-wider">
-          FACTURAS
-        </button>
-        <button id="tabBtnColores" type="button" onclick="switchView('colores')"
-          class="ab-btn flex-1 lg:flex-none px-2.5 py-1.5 text-[10px] uppercase tracking-wider">
-          COLORES
+        <button id="tabBtnFiche" type="button" onclick="switchView('fiche')"
+          class="ab-btn w-full sm:w-auto lg:flex-none px-2 py-1.5 text-[10px] uppercase tracking-wider truncate">
+          02 FICHA
         </button>
         <button id="tabBtnHistorial" type="button" onclick="switchView('historial')"
-          class="ab-btn flex-1 lg:flex-none px-2.5 py-1.5 text-[10px] uppercase tracking-wider">
-          HISTORIAL
+          class="ab-btn w-full sm:w-auto lg:flex-none px-2 py-1.5 text-[10px] uppercase tracking-wider truncate">
+          03 HISTORIAL
+        </button>
+        <button id="tabBtnFavoritos" type="button" onclick="switchView('favoritos')"
+          class="ab-btn w-full sm:w-auto lg:flex-none px-2 py-1.5 text-[10px] uppercase tracking-wider truncate">
+          04 PERFILES
+        </button>
+        <button id="tabBtnHorno" type="button" onclick="switchView('horno')"
+          class="ab-btn w-full sm:w-auto lg:flex-none px-2 py-1.5 text-[10px] uppercase tracking-wider truncate">
+          05 HORNO
         </button>
         <button id="tabBtnConfig" type="button" onclick="switchView('config')"
-          class="ab-btn flex-1 lg:flex-none px-2.5 py-1.5 text-[10px] uppercase tracking-wider">
+          class="ab-btn w-full sm:w-auto lg:flex-none px-2 py-1.5 text-[10px] uppercase tracking-wider truncate">
           CONFIG
         </button>
       </nav>
     </div>
 
-    <!-- Inline Status Notification Bar -->
     <div id="statusBar" class="hidden border-t border-black px-3 py-1.5 text-[10px] uppercase flex items-center justify-between">
       <span id="statusBarText"></span>
       <button type="button" onclick="hideStatus()" class="px-1.5 border border-black bg-abBg text-black text-[10px]">X</button>
     </div>
   </header>
 
-  <!-- ==================== MAIN CONTENT ==================== -->
+  <!-- ==================== MODAL: CONFIRMACIÓN ==================== -->
+  <div id="confirmDeleteModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-3">
+    <div class="bg-abPanel border border-black w-full max-w-sm p-3 space-y-3">
+      <div class="flex items-center justify-between border-b border-black pb-2">
+        <h2 id="confirmDeleteTitle" class="text-[11px] uppercase font-bold">CONFIRMAR ELIMINACIÓN</h2>
+        <button type="button" onclick="closeConfirmDeleteModal()" class="ab-btn px-2 py-0.5 text-[10px]">X</button>
+      </div>
+      <p id="confirmDeleteMessage" class="text-[11px] uppercase text-black leading-snug bg-white border border-black p-2.5">
+        ¿SEGURO QUE QUIERES ELIMINAR ESTE ELEMENTO?
+      </p>
+      <div class="grid grid-cols-2 gap-2 pt-1">
+        <button type="button" onclick="closeConfirmDeleteModal()" class="ab-btn py-2 text-[10px] uppercase">CANCELAR</button>
+        <button id="confirmDeleteAcceptBtn" type="button" class="ab-btn-accent py-2 text-[10px] uppercase font-bold">SÍ, ELIMINAR</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN ==================== -->
   <main class="flex-1 w-full max-w-7xl mx-auto p-2 sm:p-3 space-y-3 pb-10">
 
-    <!-- ==================== TAB 1: REGISTRO ==================== -->
-    <section id="viewRegistro" class="space-y-3">
+    <!-- ==================== TAB 1: SESIÓN ==================== -->
+    <section id="viewSession" class="space-y-3">
 
-      <!-- 01 // REF / ID (ESMALTE) -->
-      <div class="ab-panel space-y-2">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-black pb-2">
-          <div class="text-[11px] uppercase tracking-wider font-medium">
-            01 // REF / ID (ESMALTE) *
-          </div>
-          <div class="flex flex-wrap items-center gap-1">
-            <input id="enamelSearch" type="text" placeholder="BUSCAR CÓDIGO O COLOR..."
-              oninput="renderRegistroEnamels()"
-              class="ab-input text-[10px] py-1 px-2 w-full sm:w-52 uppercase">
-            <div class="flex gap-1 w-full sm:w-auto">
-              <button type="button" id="filterTodos" onclick="setEnamelFilter('TODOS')" class="ab-btn ab-btn-active flex-1 sm:flex-none px-2 py-1 text-[10px] uppercase">TODOS</button>
-              <button type="button" id="filterFondo" onclick="setEnamelFilter('FONDO')" class="ab-btn flex-1 sm:flex-none px-2 py-1 text-[10px] uppercase">FONDO</button>
-              <button type="button" id="filterLinea" onclick="setEnamelFilter('LINEA')" class="ab-btn flex-1 sm:flex-none px-2 py-1 text-[10px] uppercase">LINEA</button>
-            </div>
-          </div>
+      <!-- Barra de Perfiles -->
+      <div class="ab-panel flex flex-wrap items-center justify-between gap-2">
+        <div class="text-[10px] uppercase font-bold">
+          PERFILES (SOLO MÁQUINA):
         </div>
-
-        <!-- Selected Color Summary -->
-        <div id="selectedEnamelBar" class="hidden ab-subpanel bg-white space-y-2">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2">
-              <span id="selectedSwatch" class="w-6 h-6 border border-black shrink-0 inline-block"></span>
-              <div class="text-[11px] uppercase">
-                <span class="text-black/60">SELECCIONADO:</span>
-                <span id="selectedLabel" class="ml-1 font-medium"></span>
-                <span id="selectedStockHint" class="ml-2 px-1.5 py-0.5 text-[10px] border border-black bg-abPanel"></span>
-              </div>
-            </div>
-            <div class="flex items-center gap-1">
-              <button type="button" onclick="jumpToEditSelectedNote()" class="ab-btn px-2 py-1 text-[10px] uppercase">
-                EDITAR NOTA
-              </button>
-              <button type="button" onclick="clearSelectedEnamel()" class="ab-btn px-2 py-1 text-[10px] uppercase">
-                LIMPIAR
-              </button>
-            </div>
-          </div>
-          <!-- Technical Note Box -->
-          <div id="selectedNoteBox" class="hidden border border-black bg-abBg p-2 flex items-start gap-2">
-            <span class="px-1.5 py-0.5 bg-abAccent text-black border border-black text-[9px] uppercase font-bold shrink-0">NOTA</span>
-            <p id="selectedNoteText" class="text-[11px] leading-snug text-black"></p>
-          </div>
-        </div>
-
-        <div id="registroEnamelGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-1.5"></div>
-      </div>
-
-      <!-- 02 & 03 // CANTIDADES -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-        <div class="ab-panel space-y-2">
-          <div class="text-[11px] uppercase tracking-wider font-medium border-b border-black pb-1">
-            02 // CANTIDAD INICIAL (G) *
-          </div>
-          <input id="inputInicial" type="number" inputmode="decimal" step="any" min="0" placeholder="0"
-            oninput="updateCalculations()"
-            class="ab-input text-[20px] py-2 px-2">
-          <div class="grid grid-cols-3 gap-1">
-            <button type="button" onclick="adjustWeight('inputInicial', 100)" class="ab-btn py-2 text-[10px] uppercase">+100G</button>
-            <button type="button" onclick="adjustWeight('inputInicial', 500)" class="ab-btn py-2 text-[10px] uppercase">+500G</button>
-            <button type="button" onclick="setWeight('inputInicial', '')" class="ab-btn py-2 text-[10px] uppercase">BORRAR</button>
-          </div>
-        </div>
-
-        <div class="ab-panel space-y-2">
-          <div class="text-[11px] uppercase tracking-wider font-medium border-b border-black pb-1">
-            03 // CANTIDAD FINAL (G) *
-          </div>
-          <input id="inputFinal" type="number" inputmode="decimal" step="any" min="0" placeholder="0"
-            oninput="updateCalculations()"
-            class="ab-input text-[20px] py-2 px-2">
-          <div class="grid grid-cols-3 gap-1">
-            <button type="button" onclick="setWeight('inputFinal', 0)" class="ab-btn-accent col-span-2 py-2 text-[10px] uppercase">0 - VACÍO / TERMINADO</button>
-            <button type="button" onclick="setWeight('inputFinal', '')" class="ab-btn py-2 text-[10px] uppercase">BORRAR</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- LIVE CALCULATION BAR -->
-      <div class="ab-subpanel bg-white grid grid-cols-2 sm:grid-cols-4 gap-2 items-center">
-        <div class="border-r border-black pr-2">
-          <div class="text-[10px] text-black/60 uppercase">CANTIDAD GASTADA (G)</div>
-          <div id="readoutGastadaG" class="text-[18px] font-medium">—</div>
-        </div>
-        <div class="sm:border-r border-black pr-2">
-          <div class="text-[10px] text-black/60 uppercase">CANTIDAD GASTADA (L)</div>
-          <div id="readoutGastadaL" class="text-[18px] font-medium">—</div>
-        </div>
-        <div class="col-span-2 flex items-center justify-between text-[10px] text-black/70 uppercase">
-          <span>FÓRMULA: INI - FIN | LITROS = G / 1560</span>
-          <span id="calcWarning" class="hidden text-abAccent font-bold">ERR: FIN &gt; INI</span>
-        </div>
-      </div>
-
-      <!-- 04 & 05 // AZULEJOS + VISCOSIDAD -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-        <div class="ab-panel space-y-2">
-          <div class="text-[11px] uppercase tracking-wider font-medium border-b border-black pb-1">
-            04 // AZULEJOS PINTADOS (15X15 CM)
-          </div>
-          <div class="grid grid-cols-2 gap-2 items-stretch">
-            <div>
-              <label for="inputAzulejos" class="block text-[10px] uppercase mb-1">UNIDADES</label>
-              <input id="inputAzulejos" type="number" inputmode="numeric" min="0" step="1" placeholder="0"
-                oninput="updateCalculations()"
-                class="ab-input text-[18px] py-2 px-2">
-            </div>
-            <div class="bg-abBg border border-black p-2 flex flex-col justify-between">
-              <div class="text-[10px] uppercase text-black/70">M² PINTADO</div>
-              <div id="readoutM2" class="text-[18px] text-abAccent font-medium">0.00 m²</div>
-              <div class="text-[9px] text-black/60 uppercase">15X15 CM = 0.0225 M²/UD</div>
-            </div>
-          </div>
-        </div>
-
-        <div class="ab-panel space-y-2">
-          <div class="text-[11px] uppercase tracking-wider font-medium border-b border-black pb-1">
-            05 // VISCOSIDAD
-          </div>
-          <label for="inputViscosidad" class="block text-[10px] uppercase">VALOR / NOTA (OPCIONAL)</label>
-          <input id="inputViscosidad" type="text" placeholder="EJ: 45S / 1.56"
-            class="ab-input text-[18px] py-2 px-2">
-        </div>
-      </div>
-
-      <!-- 06 // PROYECTO -->
-      <div class="ab-panel space-y-2">
-        <div class="flex items-center justify-between border-b border-black pb-1">
-          <div class="text-[11px] uppercase tracking-wider font-medium">
-            06 // PROYECTO *
-          </div>
-          <button type="button" id="toggleManageProjectsBtn" onclick="toggleManageProjects()"
-            class="ab-btn px-2 py-0.5 text-[10px] uppercase">
+        <div class="flex items-center gap-1.5 flex-1 sm:flex-none sm:w-80">
+          <select id="favoritesSelect" onchange="loadProfileFromSelect()" class="ab-input py-1 px-2 text-[10px] uppercase">
+            <option value="">CARGAR PERFIL...</option>
+          </select>
+          <button type="button" onclick="switchView('favoritos')" class="ab-btn px-2 py-1 text-[10px] uppercase shrink-0">
             GESTIONAR
           </button>
         </div>
-        <div id="projectGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-1.5"></div>
-        <div class="pt-1 flex items-center gap-1.5">
-          <input id="inputOtroProyecto" type="text" placeholder="Nuevo proyecto..."
-            oninput="onCustomProjectInput()"
-            onkeydown="if(event.key==='Enter'){event.preventDefault();saveNewProject();}"
-            class="ab-input text-[11px] py-1.5 px-2 uppercase flex-1">
-          <button type="button" onclick="saveNewProject()"
-            class="ab-btn-accent px-4 py-1.5 text-[10px] uppercase shrink-0">
-            GUARDAR
-          </button>
-        </div>
       </div>
 
-      <!-- 07 // OPERADOR -->
+      <!-- 01 // IDENTIFICACIÓN -->
       <div class="ab-panel space-y-2">
-        <div class="flex items-center justify-between border-b border-black pb-1">
-          <div class="text-[11px] uppercase tracking-wider font-medium">
-            07 // OPERADOR *
-          </div>
-          <button type="button" id="toggleManageOperatorsBtn" onclick="toggleManageOperators()"
-            class="ab-btn px-2 py-0.5 text-[10px] uppercase">
-            GESTIONAR
-          </button>
+        <div class="text-[11px] uppercase tracking-wider font-medium border-b border-black pb-1">
+          01 // IDENTIFICACIÓN DE SESIÓN
         </div>
-        <div id="operatorGrid" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-1.5"></div>
-        <div class="pt-1 flex items-center gap-1.5">
-          <input id="inputOtroOperador" type="text" placeholder="Nuevo operador..."
-            oninput="onCustomOperatorInput()"
-            onkeydown="if(event.key==='Enter'){event.preventDefault();saveNewOperator();}"
-            class="ab-input text-[11px] py-1.5 px-2 uppercase flex-1">
-          <button type="button" onclick="saveNewOperator()"
-            class="ab-btn-accent px-4 py-1.5 text-[10px] uppercase shrink-0">
-            GUARDAR
-          </button>
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+          <div>
+            <label for="inFecha" class="block text-[10px] uppercase mb-1">FECHA</label>
+            <input id="inFecha" type="date" class="ab-input">
+          </div>
+          <div>
+            <label for="inOperador" class="block text-[10px] uppercase mb-1">OPERADOR</label>
+            <select id="inOperador" class="ab-input uppercase">
+              <option value="IZ">IZ</option>
+              <option value="PL">PL</option>
+              <option value="OS">OS</option>
+            </select>
+          </div>
+          <div class="col-span-2 sm:col-span-1">
+            <label for="inProyecto" class="block text-[10px] uppercase mb-1">PROYECTO *</label>
+            <input id="inProyecto" type="text" placeholder="EJ: MODULOS F" class="ab-input uppercase">
+          </div>
+          <div>
+            <label for="inPrograma" class="block text-[10px] uppercase mb-1">PROGRAMA ARCHIVO</label>
+            <input id="inPrograma" type="text" placeholder="EJ: LINEA_01.NC" class="ab-input uppercase">
+          </div>
+          <div>
+            <label for="inProgramaHorno" class="block text-[10px] uppercase mb-1">PROGRAMA HORNO</label>
+            <select id="inProgramaHorno" class="ab-input uppercase">
+              <option value="">SIN PERFIL DE HORNO</option>
+            </select>
+          </div>
         </div>
       </div>
 
-      <!-- SUBMIT -->
-      <button type="button" onclick="saveSalida()"
-        class="ab-btn-accent w-full py-4 text-[13px] tracking-widest uppercase font-bold">
-        GUARDAR REGISTRO
+      <!-- 02 // COMPRESOR & PISTOLA (compacto) -->
+      <div class="ab-panel space-y-2">
+        <div class="text-[11px] uppercase tracking-wider font-medium border-b border-black pb-1">
+          02 // COMPRESOR & PISTOLA
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+          <div>
+            <label for="inPresionGeneral" class="block text-[10px] uppercase mb-1">PRESIÓN GRAL (BAR)</label>
+            <input id="inPresionGeneral" type="number" inputmode="decimal" step="0.1" placeholder="3.0" class="ab-input">
+          </div>
+          <div>
+            <label for="inPistola" class="block text-[10px] uppercase mb-1">PISTOLA</label>
+            <select id="inPistola" class="ab-input uppercase">
+              <option value="P1">P1</option>
+              <option value="P2">P2</option>
+            </select>
+          </div>
+          <div>
+            <label for="inBoquilla" class="block text-[10px] uppercase mb-1">BOQUILLA (MM)</label>
+            <input id="inBoquilla" type="number" inputmode="decimal" step="0.1" placeholder="1.8" class="ab-input">
+          </div>
+          <div>
+            <label for="inCaudalAguja" class="block text-[10px] uppercase mb-1">CAUDAL AGUJA</label>
+            <input id="inCaudalAguja" type="text" placeholder="3" class="ab-input uppercase">
+          </div>
+          <div>
+            <label for="inPalmito" class="block text-[10px] uppercase mb-1">PALMITO</label>
+            <input id="inPalmito" type="text" placeholder="-" class="ab-input uppercase">
+          </div>
+        </div>
+      </div>
+
+      <!-- 03 // BOMBA -->
+      <div class="ab-panel space-y-2">
+        <div class="text-[11px] uppercase tracking-wider font-medium border-b border-black pb-1">
+          03 // BOMBA
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 items-start">
+          <div>
+            <label for="inBomba" class="block text-[10px] uppercase mb-1">BOMBA</label>
+            <select id="inBomba" class="ab-input uppercase">
+              <option value="T1">T1</option>
+              <option value="T2">T2</option>
+            </select>
+          </div>
+          <div>
+            <label for="inReguladorPresion" class="block text-[10px] uppercase mb-1">REGULADOR PRESIÓN</label>
+            <input id="inReguladorPresion" type="number" inputmode="decimal" step="0.1" placeholder="1.8" class="ab-input">
+            <div class="text-[9px] text-black/70 leading-tight mt-0.5">siempre tomar dato cuando retorno esta cerrado</div>
+          </div>
+          <div>
+            <label class="block text-[10px] uppercase mb-1">LLAVE DE PASO (1-4)</label>
+            <div class="grid grid-cols-4 gap-1">
+              <button type="button" data-llave="1" onclick="setLlavePaso('1')" class="llave-btn ab-btn py-1.5 text-[11px]">1</button>
+              <button type="button" data-llave="2" onclick="setLlavePaso('2')" class="llave-btn ab-btn py-1.5 text-[11px]">2</button>
+              <button type="button" data-llave="3" onclick="setLlavePaso('3')" class="llave-btn ab-btn py-1.5 text-[11px]">3</button>
+              <button type="button" data-llave="4" onclick="setLlavePaso('4')" class="llave-btn ab-btn py-1.5 text-[11px]">4</button>
+            </div>
+            <input id="inLlavePaso" type="hidden" value="4">
+          </div>
+          <div>
+            <label for="inRetorno" class="block text-[10px] uppercase mb-1">RETORNO</label>
+            <select id="inRetorno" class="ab-input uppercase">
+              <option value="CERRADO">CERRADO</option>
+              <option value="POCO ABIERTO">POCO ABIERTO</option>
+              <option value="MEDIO ABIERTO">MEDIO ABIERTO</option>
+              <option value="TOTALMENTE ABIERTO">TOTALMENTE ABIERTO</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- 04 // CNC -->
+      <div class="ab-panel space-y-2">
+        <div class="text-[11px] uppercase tracking-wider font-medium border-b border-black pb-1">
+          04 // CNC
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label for="inAlturaZ" class="block text-[10px] uppercase mb-1">ALTURA MM (Z)</label>
+            <input id="inAlturaZ" type="number" inputmode="decimal" step="0.5" placeholder="70" class="ab-input">
+          </div>
+          <div>
+            <label for="inVelocidadF" class="block text-[10px] uppercase mb-1">VELOCIDAD CNC (F)</label>
+            <input id="inVelocidadF" type="number" inputmode="decimal" step="10" placeholder="1200" class="ab-input">
+          </div>
+          <div>
+            <label for="inSpacing" class="block text-[10px] uppercase mb-1">SPACING (MM)</label>
+            <input id="inSpacing" type="number" inputmode="decimal" step="0.5" placeholder="4" class="ab-input">
+          </div>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1 border-t border-black/20">
+          <div>
+            <label for="inPreDelayIni" class="block text-[9px] uppercase mb-0.5 text-black/80">PRE DELAY INI (S)</label>
+            <input id="inPreDelayIni" type="number" inputmode="decimal" step="0.05" placeholder="0" class="ab-input py-1 text-[10px]">
+          </div>
+          <div>
+            <label for="inPostDelayIni" class="block text-[9px] uppercase mb-0.5 text-black/80">POST DELAY INI (S)</label>
+            <input id="inPostDelayIni" type="number" inputmode="decimal" step="0.05" placeholder="0" class="ab-input py-1 text-[10px]">
+          </div>
+          <div>
+            <label for="inPreDelayFin" class="block text-[9px] uppercase mb-0.5 text-black/80">PRE DELAY FIN (S)</label>
+            <input id="inPreDelayFin" type="number" inputmode="decimal" step="0.05" placeholder="0" class="ab-input py-1 text-[10px]">
+          </div>
+          <div>
+            <label for="inPostDelayFin" class="block text-[9px] uppercase mb-0.5 text-black/80">POST DELAY FIN (S)</label>
+            <input id="inPostDelayFin" type="number" inputmode="decimal" step="0.05" placeholder="0" class="ab-input py-1 text-[10px]">
+          </div>
+        </div>
+      </div>
+
+      <!-- 05 // ESMALTE -->
+      <div class="ab-panel space-y-2">
+        <div class="text-[11px] uppercase tracking-wider font-medium border-b border-black pb-1">
+          05 // ESMALTE
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <div>
+            <label for="inEsmalteColor" class="block text-[10px] uppercase mb-1">COLOR (CON HEX)</label>
+            <div class="flex items-center gap-1.5">
+              <span id="inEsmalteSwatch" class="w-7 h-[31px] border border-black shrink-0 bg-white"></span>
+              <select id="inEsmalteColor" onchange="onColorSelectChange()" class="ab-input uppercase">
+                <option value="">SELECCIONAR COLOR...</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label for="inCapas" class="block text-[10px] uppercase mb-1">CAPAS</label>
+            <input id="inCapas" type="number" inputmode="numeric" step="1" min="1" placeholder="2" class="ab-input">
+          </div>
+          <div>
+            <label for="inViscosidad" class="block text-[10px] uppercase mb-1">VISCOSIDAD</label>
+            <input id="inViscosidad" type="text" placeholder="EJ: 45S / 1.56" class="ab-input">
+          </div>
+        </div>
+      </div>
+
+      <!-- NOTAS -->
+      <div class="ab-panel space-y-1.5">
+        <label for="inNotas" class="block text-[10px] uppercase font-medium">NOTAS TÉCNICAS</label>
+        <textarea id="inNotas" rows="2" placeholder="Observaciones de aplicación, acabado, pruebas..." class="ab-input text-[11px] resize-y"></textarea>
+      </div>
+
+      <button type="button" onclick="saveSession()"
+        class="ab-btn-accent w-full py-3.5 text-[12px] tracking-widest uppercase font-bold">
+        GUARDAR SESIÓN
       </button>
     </section>
 
-    <!-- ==================== TAB 2: STOCK ==================== -->
-    <section id="viewStock" class="hidden space-y-3">
-      <!-- KPI Strip -->
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-        <div class="ab-panel flex flex-col justify-between bg-abBg border border-black">
-          <span class="text-[10px] uppercase text-black/70">ALERTAS (&lt; 1000G)</span>
-          <span id="kpiAlertas" class="text-[22px] text-abAccent font-bold">0</span>
+    <!-- ==================== TAB 2: FICHA ==================== -->
+    <section id="viewFiche" class="hidden space-y-3">
+      <div class="ab-panel flex flex-wrap items-center gap-1.5 no-print">
+        <button type="button" onclick="moveFiche(-1)" class="ab-btn px-2.5 py-1.5 text-[10px] uppercase">◀ ANT.</button>
+        <select id="ficheSelect" onchange="onFicheSelectChange()" class="ab-input py-1.5 text-[10px] uppercase flex-1 min-w-[180px]"></select>
+        <button type="button" onclick="moveFiche(1)" class="ab-btn px-2.5 py-1.5 text-[10px] uppercase">SIG. ▶</button>
+        <button id="ficheFavBtn" type="button" onclick="toggleFavoriteCurrentFiche()" class="ab-btn px-2.5 py-1.5 text-[10px] uppercase">★ FAVORITO</button>
+        <button type="button" onclick="saveProfileFromCurrentFiche()" class="ab-btn px-2.5 py-1.5 text-[10px] uppercase">+ PERFIL</button>
+        <button type="button" onclick="loadCurrentFicheToSession()" class="ab-btn px-2.5 py-1.5 text-[10px] uppercase">CARGAR EN SESIÓN</button>
+        <button type="button" onclick="copyCurrentFiche()" class="ab-btn px-2.5 py-1.5 text-[10px] uppercase">COPIAR</button>
+        <button type="button" onclick="window.print()" class="ab-btn-accent px-2.5 py-1.5 text-[10px] uppercase font-bold">IMPRIMIR</button>
+      </div>
+
+      <div id="ficheCard" class="ab-panel bg-white space-y-3">
+        <div class="flex flex-wrap items-start justify-between gap-2 border-b border-black pb-2">
+          <div>
+            <div class="flex items-center gap-2">
+              <span id="fId" class="bg-abAccent border border-black px-2 py-0.5 text-[11px] font-bold uppercase">SES-000</span>
+              <h2 id="fProyecto" class="text-[16px] font-bold uppercase">—</h2>
+            </div>
+            <div class="text-[10px] text-black/70 uppercase mt-1">
+              FECHA: <b id="fFecha">—</b> | OP: <b id="fOperador">—</b> | ARCHIVO: <b id="fPrograma">—</b> | HORNO: <b id="fHorno">—</b>
+            </div>
+          </div>
+          <span id="fFavBadge" class="hidden bg-abAccent border border-black px-2 py-0.5 text-[10px] font-bold uppercase">★ FAVORITO</span>
         </div>
-        <div class="ab-panel flex flex-col justify-between bg-abBg border border-black">
-          <span class="text-[10px] uppercase text-black/70">STOCK TOTAL (KG)</span>
-          <span id="kpiStockKg" class="text-[22px] font-bold">0.00 kg</span>
+
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+          <div class="ab-subpanel bg-abBg"><div class="text-[9px] text-black/60 uppercase">COMPRESOR</div><div id="fPresionGeneral" class="text-[14px] font-bold">—</div></div>
+          <div class="ab-subpanel bg-abBg"><div class="text-[9px] text-black/60 uppercase">PISTOLA</div><div id="fPistola" class="text-[14px] font-bold">—</div></div>
+          <div class="ab-subpanel bg-abBg"><div class="text-[9px] text-black/60 uppercase">BOQUILLA</div><div id="fBoquilla" class="text-[14px] font-bold">—</div></div>
+          <div class="ab-subpanel bg-abBg"><div class="text-[9px] text-black/60 uppercase">CAUDAL AGUJA</div><div id="fCaudalAguja" class="text-[14px] font-bold">—</div></div>
+          <div class="ab-subpanel bg-abBg"><div class="text-[9px] text-black/60 uppercase">PALMITO</div><div id="fPalmito" class="text-[14px] font-bold">—</div></div>
         </div>
-        <div class="ab-panel flex flex-col justify-between bg-abBg border border-black">
-          <span id="kpiGastoMesLabel" class="text-[10px] uppercase text-black/70">GASTO COMPRAS (MES ACTUAL, SIN IVA)</span>
-          <span id="kpiGastoMesEur" class="text-[22px] text-abAccent font-bold">0.00 €</span>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <div class="ab-subpanel bg-abBg"><div class="text-[9px] text-black/60 uppercase">BOMBA</div><div id="fBomba" class="text-[14px] font-bold">—</div></div>
+          <div class="ab-subpanel bg-abBg"><div class="text-[9px] text-black/60 uppercase">REGULADOR PRESIÓN</div><div id="fReguladorPresion" class="text-[14px] font-bold">—</div></div>
+          <div class="ab-subpanel bg-abBg"><div class="text-[9px] text-black/60 uppercase">LLAVE DE PASO</div><div id="fLlavePaso" class="text-[14px] font-bold">—</div></div>
+          <div class="ab-subpanel bg-abBg"><div class="text-[9px] text-black/60 uppercase">RETORNO</div><div id="fRetorno" class="text-[14px] font-bold">—</div></div>
+        </div>
+
+        <div class="ab-subpanel bg-abBg space-y-2">
+          <div class="grid grid-cols-3 gap-2">
+            <div><div class="text-[9px] text-black/60 uppercase">ALTURA Z (MM)</div><div id="fAlturaZ" class="text-[14px] font-bold">—</div></div>
+            <div><div class="text-[9px] text-black/60 uppercase">VELOCIDAD (F)</div><div id="fVelocidadF" class="text-[14px] font-bold">—</div></div>
+            <div><div class="text-[9px] text-black/60 uppercase">SPACING (MM)</div><div id="fSpacing" class="text-[14px] font-bold">—</div></div>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 border-t border-black/20 pt-1.5 text-[10px] uppercase">
+            <span>PRE INI: <b id="fPreDelayIni">—</b> s</span>
+            <span>POST INI: <b id="fPostDelayIni">—</b> s</span>
+            <span>PRE FIN: <b id="fPreDelayFin">—</b> s</span>
+            <span>POST FIN: <b id="fPostDelayFin">—</b> s</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <div class="ab-subpanel bg-abBg flex items-center gap-2">
+            <span id="fColorSwatch" class="w-7 h-7 border border-black shrink-0 bg-white"></span>
+            <div class="min-w-0">
+              <div class="text-[9px] text-black/60 uppercase">COLOR</div>
+              <div id="fColor" class="text-[12px] font-bold truncate">—</div>
+            </div>
+          </div>
+          <div class="ab-subpanel bg-abBg"><div class="text-[9px] text-black/60 uppercase">CAPAS</div><div id="fCapas" class="text-[14px] font-bold">—</div></div>
+          <div class="ab-subpanel bg-abBg"><div class="text-[9px] text-black/60 uppercase">VISCOSIDAD</div><div id="fViscosidad" class="text-[14px] font-bold">—</div></div>
+        </div>
+
+        <div class="ab-subpanel bg-abBg">
+          <div class="text-[9px] text-black/60 uppercase">NOTAS TÉCNICAS</div>
+          <div id="fNotas" class="text-[11px] mt-0.5">—</div>
+        </div>
+
+        <!-- Galería de Fotos -->
+        <div class="ab-subpanel bg-abBg space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="text-[9px] text-black/60 uppercase font-bold">FOTOS DEL AZULEJO</div>
+            <div class="flex items-center gap-1 no-print">
+              <button type="button" onclick="triggerCameraForCurrentFiche()" class="ab-btn px-2 py-1 text-[10px] uppercase">CÁMARA</button>
+              <button type="button" onclick="triggerPhotoForCurrentFiche()" class="ab-btn px-2 py-1 text-[10px] uppercase">+ FOTO</button>
+            </div>
+          </div>
+          <div id="fPhotosGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+          <div id="fPhotosEmpty" class="text-[10px] text-black/60 uppercase py-2">SIN FOTOS ADJUNTAS.</div>
         </div>
       </div>
 
-      <div class="ab-panel space-y-2">
-        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-black pb-2">
-          <div class="text-[11px] uppercase tracking-wider font-medium">
-            INVENTARIO PRINCIPAL EN TIEMPO REAL
-          </div>
-          <div class="flex flex-wrap items-center gap-1">
-            <input id="stockSearch" type="text" placeholder="BUSCAR REF O COLOR..."
-              oninput="renderStock()"
-              class="ab-input text-[10px] py-1 px-2 w-48 uppercase">
-            <button type="button" id="stockFilterTodos" onclick="setStockFilter('TODOS')" class="ab-btn ab-btn-active px-2 py-1 text-[10px] uppercase">TODOS</button>
-            <button type="button" id="stockFilterAlerta" onclick="setStockFilter('ALERTA')" class="ab-btn px-2 py-1 text-[10px] uppercase">ALERTAS</button>
-          </div>
-        </div>
-        <div class="hidden md:block overflow-x-auto border border-black bg-white">
-          <table class="w-full text-left border-collapse min-w-[840px] text-[11px]">
-            <thead>
-              <tr class="bg-abPanel border-b border-black uppercase">
-                <th class="p-2 border-r border-black/30 w-10 text-center">HEX</th>
-                <th class="p-2 border-r border-black/30">REF / ID</th>
-                <th class="p-2 border-r border-black/30">COLOR</th>
-                <th class="p-2 border-r border-black/30">TIPO</th>
-                <th class="p-2 border-r border-black/30 text-right">STOCK REAL (G)</th>
-                <th class="p-2 border-r border-black/30 text-right">STOCK REAL (L)</th>
-                <th class="p-2 border-r border-black/30 text-center">ESTADO</th>
-                <th class="p-2 text-center w-64">ACCIONES</th>
-              </tr>
-            </thead>
-            <tbody id="stockTableBody" class="divide-y divide-black/20"></tbody>
-          </table>
-        </div>
-        <div id="stockMobileList" class="md:hidden space-y-2"></div>
+      <div id="ficheEmpty" class="hidden ab-panel bg-white py-8 text-center uppercase text-black/60">
+        NO HAY SESIONES REGISTRADAS TODAVÍA.
       </div>
     </section>
 
-    <!-- ==================== TAB 3: FACTURAS ==================== -->
-    <section id="viewFacturas" class="hidden space-y-3">
+    <!-- ==================== TAB 3: HISTORIAL ==================== -->
+    <section id="viewHistorial" class="hidden space-y-3">
       <div class="ab-panel space-y-2">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-black pb-2">
-          <div class="text-[11px] uppercase tracking-wider font-bold">
-            HISTORIAL DE FACTURAS / COMPRAS
+          <div class="text-[11px] uppercase tracking-wider font-medium">
+            HISTORIAL DE SESIONES
           </div>
           <div class="flex flex-wrap items-center gap-1">
-            <button type="button" onclick="openEntradaModal(null)" class="ab-btn-accent px-3 py-1.5 text-[10px] uppercase font-bold">
-              + NUEVA COMPRA
-            </button>
-            <button type="button" onclick="exportFacturasCSV()" class="ab-btn px-3 py-1.5 text-[10px] uppercase">
-              EXPORTAR CSV FACTURAS
-            </button>
+            <input id="histSearch" type="text" placeholder="BUSCAR PROYECTO O COLOR..." oninput="renderHistorial()" class="ab-input py-1 px-2 text-[10px] w-48 uppercase">
+            <button type="button" onclick="exportCSV()" class="ab-btn-accent px-3 py-1.5 text-[10px] uppercase font-bold">EXPORTAR CSV</button>
           </div>
         </div>
 
-        <!-- Filter Bar -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
-          <div>
-            <label for="facturasMonthFilter" class="block text-[10px] uppercase mb-1">FILTRAR POR MES</label>
-            <select id="facturasMonthFilter" onchange="renderFacturas()" class="ab-input uppercase text-[11px]"></select>
-          </div>
-          <div class="sm:col-span-2">
-            <label for="facturasSearchInput" class="block text-[10px] uppercase mb-1">BUSCAR (REF / COLOR / PROVEEDOR / NOTAS)</label>
-            <input id="facturasSearchInput" type="text" placeholder="EJ: MONTESA, DPC 800, FACTURA..."
-              oninput="renderFacturas()" class="ab-input uppercase text-[11px]">
-          </div>
-        </div>
-
-        <!-- Summary Strip -->
-        <div class="grid grid-cols-3 gap-2 pt-1">
-          <div class="ab-subpanel bg-white">
-            <div class="text-[10px] text-black/60 uppercase">TOTAL FACTURAS</div>
-            <div id="factSummaryCount" class="text-[18px] font-bold">0</div>
-          </div>
-          <div class="ab-subpanel bg-white">
-            <div class="text-[10px] text-black/60 uppercase">TOTAL LITROS (L)</div>
-            <div id="factSummaryLitros" class="text-[18px] font-bold">0.00 L</div>
-          </div>
-          <div class="ab-subpanel bg-white">
-            <div class="text-[10px] text-black/60 uppercase">TOTAL € (SIN IVA)</div>
-            <div id="factSummaryTotal" class="text-[18px] text-abAccent font-bold">0.00 €</div>
-          </div>
-        </div>
-        <!-- Table (Desktop) & Cards (Mobile) -->
         <div class="hidden md:block overflow-x-auto border border-black bg-white">
           <table class="w-full text-left border-collapse min-w-[920px] text-[10px]">
             <thead>
               <tr class="bg-abPanel border-b border-black uppercase">
                 <th class="p-2 border-r border-black/30">FECHA</th>
-                <th class="p-2 border-r border-black/30">REF / ID</th>
+                <th class="p-2 border-r border-black/30">PROYECTO</th>
+                <th class="p-2 border-r border-black/30 text-center">COMP.</th>
+                <th class="p-2 border-r border-black/30 text-center">BOMBA</th>
+                <th class="p-2 border-r border-black/30 text-center">PIST.</th>
+                <th class="p-2 border-r border-black/30 text-center">CAPAS</th>
+                <th class="p-2 border-r border-black/30 text-center">AGUJA</th>
                 <th class="p-2 border-r border-black/30">COLOR</th>
-                <th class="p-2 border-r border-black/30">PROVEEDOR</th>
-                <th class="p-2 border-r border-black/30">FORMATO</th>
-                <th class="p-2 border-r border-black/30 text-right">CANT. (G / L)</th>
-                <th class="p-2 border-r border-black/30 text-right">€/L (SIN IVA)</th>
-                <th class="p-2 border-r border-black/30 text-right">PRECIO TOTAL (SIN IVA)</th>
-                <th class="p-2 border-r border-black/30">NOTAS</th>
-                <th class="p-2 text-center w-12">DEL</th>
+                <th class="p-2 border-r border-black/30 text-center">FOTOS</th>
+                <th class="p-2 border-r border-black/30 text-center w-10">★</th>
+                <th class="p-2 border-r border-black/30 text-center w-12">+P</th>
+                <th class="p-2 text-center w-20">ACCIÓN</th>
               </tr>
             </thead>
-            <tbody id="facturasTableBody" class="divide-y divide-black/20"></tbody>
+            <tbody id="histTableBody" class="divide-y divide-black/20"></tbody>
           </table>
         </div>
-        <div id="facturasMobileList" class="md:hidden space-y-2"></div>
-        <div id="emptyFacturasState" class="hidden border border-black bg-white py-8 text-center uppercase text-black/60">
-          NO HAY FACTURAS / COMPRAS PARA ESTE FILTRO.
+        <div id="histMobileList" class="md:hidden space-y-2"></div>
+        <div id="histEmpty" class="hidden border border-black bg-white py-8 text-center uppercase text-black/60">
+          NO HAY SESIONES PARA MOSTRAR.
         </div>
       </div>
     </section>
 
-    <!-- ==================== TAB 4: COLORES ==================== -->
-    <section id="viewColores" class="hidden space-y-3">
-      <!-- Add / Edit Form -->
-      <div id="colorFormPanel" class="ab-panel space-y-2">
-        <div class="flex items-center justify-between border-b border-black pb-1">
-          <div id="colorFormTitle" class="text-[11px] uppercase tracking-wider font-medium">
-            + NUEVO COLOR
+    <!-- ==================== TAB 4: PERFILES ==================== -->
+    <section id="viewFavoritos" class="hidden space-y-3">
+      <div class="ab-panel space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-black pb-2">
+          <div class="text-[11px] uppercase tracking-wider font-medium">
+            04 // PERFILES GENERALES DE MÁQUINA
           </div>
-          <button type="button" id="cancelColorEditBtn" onclick="resetColorForm()" class="hidden ab-btn px-2 py-0.5 text-[10px] uppercase">
-            CANCELAR EDICIÓN
-          </button>
+          <span class="text-[9px] uppercase text-black/70">RENOMBRA Y CARGA SOLO PARÁMETROS TÉCNICOS EN 01 SESIÓN</span>
+        </div>
+        <div id="favoritosList" class="space-y-2"></div>
+        <div id="favoritosEmpty" class="hidden border border-black bg-white py-8 text-center uppercase text-black/60">
+          NO HAY PERFILES TODAVÍA. CRÉALOS CON <b>+ PERFIL</b> EN 03 HISTORIAL O 02 FICHA.
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: HORNO ==================== -->
+    <section id="viewHorno" class="hidden space-y-3">
+      <div class="ab-panel space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-black pb-2">
+          <div class="text-[11px] uppercase tracking-wider font-medium">
+            05 // PROGRAMA Y CONTROL DE HORNO
+          </div>
+          <span class="text-[9px] uppercase text-black/70">GUARDA PERFILES PARA SELECCIONARLOS EN 01 SESIÓN</span>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2 items-end">
-          <div>
-            <label for="colorRefInput" class="block text-[10px] uppercase mb-1">REF / ID *</label>
-            <input id="colorRefInput" type="text" placeholder="EJ: DPC 900" class="ab-input uppercase">
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+          <div class="col-span-2 sm:col-span-1">
+            <label for="hornoNombre" class="block text-[10px] uppercase mb-1">NOMBRE PROGRAMA *</label>
+            <input id="hornoNombre" type="text" placeholder="EJ: H-980C BIZCOCHO" class="ab-input uppercase">
           </div>
           <div>
-            <label for="colorNameInput" class="block text-[10px] uppercase mb-1">COLOR *</label>
-            <input id="colorNameInput" type="text" placeholder="EJ: Turquesa" class="ab-input">
+            <label for="hornoFecha" class="block text-[10px] uppercase mb-1">FECHA</label>
+            <input id="hornoFecha" type="date" class="ab-input">
           </div>
           <div>
-            <label for="colorProveedorInput" class="block text-[10px] uppercase mb-1">PROVEEDOR</label>
-            <input id="colorProveedorInput" type="text" placeholder="EJ: 10 Ceramic" class="ab-input">
+            <label for="hornoHoraActiva" class="block text-[10px] uppercase mb-1">HORA ACTIVACIÓN</label>
+            <input id="hornoHoraActiva" type="time" class="ab-input">
           </div>
           <div>
-            <label for="colorTipoInput" class="block text-[10px] uppercase mb-1">TIPO *</label>
-            <select id="colorTipoInput" class="ab-input uppercase">
-              <option value="FONDO">FONDO</option>
-              <option value="LINEA">LINEA</option>
-            </select>
+            <label for="hornoTemporizador" class="block text-[10px] uppercase mb-1">TEMPORIZADOR (PRE)</label>
+            <input id="hornoTemporizador" type="text" placeholder="EJ: 02:30 / 150M" class="ab-input uppercase">
           </div>
           <div>
-            <label class="block text-[10px] uppercase mb-1">COLOR HEX</label>
-            <div class="flex items-center gap-1">
-              <input id="colorPickerInput" type="color" value="#F54927" oninput="syncHexFromPicker()" class="w-10 h-[31px] shrink-0">
-              <input id="colorHexInput" type="text" value="#F54927" oninput="syncPickerFromHex()" class="ab-input uppercase">
-            </div>
+            <label for="hornoHoraArranque" class="block text-[10px] uppercase mb-1">HORA ARRANQUE</label>
+            <input id="hornoHoraArranque" type="time" class="ab-input">
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between border-b border-black/30 pb-1">
+            <div class="text-[10px] uppercase font-bold">PASOS DE COCCIÓN</div>
+            <button type="button" onclick="addHornoStepRow()" class="ab-btn px-2.5 py-1 text-[10px] uppercase font-bold">
+              + AÑADIR PASO
+            </button>
+          </div>
+          <div class="overflow-x-auto border border-black bg-white">
+            <table class="w-full text-left border-collapse min-w-[520px] text-[10px]">
+              <thead>
+                <tr class="bg-abPanel border-b border-black uppercase">
+                  <th class="p-1.5 border-r border-black/30 w-16 text-center">PASO</th>
+                  <th class="p-1.5 border-r border-black/30">RAMPA / MANTENIMIENTO (MIN)</th>
+                  <th class="p-1.5 border-r border-black/30">TEMPERATURA (PROGRAMA) (°C)</th>
+                  <th class="p-1.5 border-r border-black/30">TEMP. REAL ESTIMADA (°C)</th>
+                  <th class="p-1.5 w-10 text-center">DEL</th>
+                </tr>
+              </thead>
+              <tbody id="hornoStepsBody" class="divide-y divide-black/20"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1 border-t border-black/30">
+          <div>
+            <label for="hornoConos" class="block text-[10px] uppercase mb-1">ESTADO DE LOS CONOS ORTON</label>
+            <input id="hornoConos" type="text" placeholder="EJ: CONO 06 DOBLADO 90°" class="ab-input uppercase">
+          </div>
+          <div>
+            <label for="hornoTempMaxReal" class="block text-[10px] uppercase mb-1">TEMP. REAL MAX ESTIMADA (°C)</label>
+            <input id="hornoTempMaxReal" type="number" inputmode="decimal" step="1" placeholder="995" class="ab-input">
+          </div>
+          <div>
+            <label for="hornoTempTaller" class="block text-[10px] uppercase mb-1">TEMPERATURA EN EL TALLER (°C)</label>
+            <input id="hornoTempTaller" type="number" inputmode="decimal" step="0.5" placeholder="22" class="ab-input">
           </div>
         </div>
 
         <div>
-          <label for="colorNotasInput" class="block text-[10px] uppercase mb-1">NOTAS TÉCNICAS (PRESIÓN, COMPORTAMIENTO, ETC.)</label>
-          <textarea id="colorNotasInput" rows="2" placeholder="Ej: Usar presión baja (2.0 bar), tiende a craquelar si la capa es muy gruesa..."
-            class="ab-input text-[11px] resize-y"></textarea>
+          <label for="hornoNotas" class="block text-[10px] uppercase mb-1">NOTA / OBSERVACIONES SOBRE CÓMO SALIERON LOS AZULEJOS</label>
+          <textarea id="hornoNotas" rows="2" placeholder="Ej: Brillo uniforme, sin cráteres, buena maduración..." class="ab-input text-[11px] resize-y"></textarea>
         </div>
 
-        <div class="flex justify-end">
-          <button type="button" onclick="saveColorForm()" class="ab-btn-accent px-6 py-2 text-[11px] uppercase font-bold">
-            GUARDAR COLOR
-          </button>
-        </div>
+        <button type="button" onclick="saveHornoProfile()"
+          class="ab-btn-accent w-full py-3 text-[12px] tracking-widest uppercase font-bold">
+          GUARDAR PERFIL DE HORNO
+        </button>
       </div>
 
-      <!-- Existing Colors List -->
       <div class="ab-panel space-y-2">
-        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-black pb-2">
-          <div class="text-[11px] uppercase tracking-wider font-medium">
-            CATÁLOGO DE ESMALTES [<span id="colorsCount">0</span>]
-          </div>
-          <input id="colorSearchInput" type="text" placeholder="BUSCAR..."
-            oninput="renderColoresManager()"
-            class="ab-input text-[10px] py-1 px-2 w-48 uppercase">
+        <div class="text-[11px] uppercase tracking-wider font-medium border-b border-black pb-1">
+          PERFILES DE HORNO GUARDADOS
         </div>
-        <div class="hidden md:block overflow-x-auto border border-black bg-white">
-          <table class="w-full text-left border-collapse min-w-[760px] text-[11px]">
-            <thead>
-              <tr class="bg-abPanel border-b border-black uppercase">
-                <th class="p-2 border-r border-black/30 w-12 text-center">HEX</th>
-                <th class="p-2 border-r border-black/30">REF / ID</th>
-                <th class="p-2 border-r border-black/30">COLOR</th>
-                <th class="p-2 border-r border-black/30">PROVEEDOR</th>
-                <th class="p-2 border-r border-black/30">TIPO</th>
-                <th class="p-2 border-r border-black/30">NOTAS TÉCNICAS</th>
-                <th class="p-2 text-center w-24">ACCIÓN</th>
-              </tr>
-            </thead>
-            <tbody id="coloresTableBody" class="divide-y divide-black/20"></tbody>
-          </table>
+        <div id="hornoProfilesList" class="space-y-2"></div>
+        <div id="hornoProfilesEmpty" class="hidden border border-black bg-white py-6 text-center uppercase text-black/60">
+          NO HAY PERFILES DE HORNO GUARDADOS TODAVÍA.
         </div>
-        <div id="coloresMobileList" class="md:hidden space-y-2"></div>
-      </div>
-    </section>
-
-    <!-- ==================== TAB 5: HISTORIAL (SALIDAS) ==================== -->
-    <section id="viewHistorial" class="hidden space-y-3">
-      <div class="ab-panel space-y-2">
-        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-black pb-2">
-          <div class="text-[11px] uppercase tracking-wider font-medium">
-            HISTORIAL DE SALIDAS [<span id="salidasCount">0</span>]
-          </div>
-          <button type="button" onclick="exportSalidasCSV()" class="ab-btn-accent px-3 py-1.5 text-[10px] uppercase font-bold">
-            EXPORTAR CSV SALIDAS
-          </button>
-        </div>
-        <div class="hidden md:block overflow-x-auto border border-black bg-white">
-          <table class="w-full text-left border-collapse min-w-[960px] text-[10px]">
-            <thead>
-              <tr class="bg-abPanel border-b border-black uppercase">
-                <th class="p-2 border-r border-black/30">FECHA</th>
-                <th class="p-2 border-r border-black/30">REF / ID</th>
-                <th class="p-2 border-r border-black/30">COLOR</th>
-                <th class="p-2 border-r border-black/30 text-right">INI (G)</th>
-                <th class="p-2 border-r border-black/30 text-right">FIN (G)</th>
-                <th class="p-2 border-r border-black/30 text-right">GASTADO</th>
-                <th class="p-2 border-r border-black/30 text-right">AZULEJOS</th>
-                <th class="p-2 border-r border-black/30 text-right">M²</th>
-                <th class="p-2 border-r border-black/30">VISCOSIDAD</th>
-                <th class="p-2 border-r border-black/30">PROYECTO</th>
-                <th class="p-2 border-r border-black/30">OP</th>
-                <th class="p-2 border-r border-black/30 text-center">SYNC</th>
-                <th class="p-2 text-center w-12">DEL</th>
-              </tr>
-            </thead>
-            <tbody id="salidasTableBody" class="divide-y divide-black/20"></tbody>
-          </table>
-        </div>
-        <div id="salidasMobileList" class="md:hidden space-y-2"></div>
-        <div id="emptySalidasState" class="hidden border border-black bg-white py-8 text-center uppercase text-black/60">NO HAY SALIDAS REGISTRADAS.</div>
       </div>
     </section>
 
@@ -613,32 +641,20 @@
     <section id="viewConfig" class="hidden space-y-3">
       <div class="ab-panel max-w-2xl space-y-3">
         <div class="text-[11px] uppercase tracking-wider font-medium border-b border-black pb-2">
-          CONFIG // SINCRONIZACIÓN CON GOOGLE SHEETS
+          CONFIG // CONEXIÓN GOOGLE SHEETS
         </div>
-
-        <p class="text-[10px] uppercase leading-relaxed text-black/80">
-          PEGA LA URL DE TU APLICACIÓN WEB DE GOOGLE APPS SCRIPT (TERMINADA EN <b>/exec</b>). CADA SALIDA, ENTRADA/COMPRA, PESAJE MENSUAL Y EDICIÓN DE COLOR SE ENVIARÁ AUTOMÁTICAMENTE.
-        </p>
-
-        <div class="ab-subpanel bg-white text-[10px] uppercase text-black/80">
-          NOTA TÉCNICA: SI SINCRONIZAS CON GOOGLE SHEETS, LAS <b>NOTAS TÉCNICAS</b> (PRESIÓN, COMPORTAMIENTO, ETC.) DE CADA COLOR SE ALMACENAN EN LA <b>COLUMNA O</b> DE LA PESTAÑA <b>INVENTARIO PRINCIPAL</b> (HEX EN COLUMNA N).
-        </div>
-
         <div>
-          <label for="configScriptUrl" class="block text-[10px] uppercase mb-1">URL /EXEC DE APPS SCRIPT</label>
-          <input id="configScriptUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec"
-            class="ab-input text-[11px]">
+          <label for="configScriptUrl" class="block text-[10px] uppercase mb-1">URL /EXEC — PARÁMETROS MÁQUINA</label>
+          <input id="configScriptUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="ab-input text-[11px]">
         </div>
-
-        <div class="flex flex-wrap gap-2 pt-1">
-          <button type="button" onclick="saveConfigUrl()" class="ab-btn-accent px-4 py-2 text-[11px] uppercase font-medium">
-            GUARDAR URL
-          </button>
-          <button type="button" onclick="syncFromSheets()" class="ab-btn px-4 py-2 text-[11px] uppercase">
-            SINCRONIZAR DESDE SHEETS
-          </button>
-          <button type="button" onclick="clearConfigUrl()" class="ab-btn px-4 py-2 text-[11px] uppercase">
-            DESCONECTAR
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="saveConfigUrl()" class="ab-btn-accent px-4 py-2 text-[10px] uppercase font-bold">GUARDAR URL</button>
+          <button type="button" onclick="clearConfigUrl()" class="ab-btn px-4 py-2 text-[10px] uppercase">DESCONECTAR</button>
+        </div>
+        <div class="border-t border-black pt-3 space-y-2">
+          <div class="text-[10px] uppercase font-bold">SINCRONIZAR COLORES HEX (INVENTARIO)</div>
+          <button type="button" onclick="syncColorsFromInventory()" class="ab-btn px-4 py-2 text-[10px] uppercase">
+            ACTUALIZAR COLORES DESDE INVENTARIO
           </button>
         </div>
       </div>
@@ -646,801 +662,533 @@
 
   </main>
 
-  <!-- ==================== MODAL: + ENTRADA / COMPRA ==================== -->
-  <div id="entradaModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-2 overflow-y-auto">
-    <div class="bg-abPanel border border-black w-full max-w-md p-3 space-y-3 my-auto">
-      <div class="flex items-center justify-between border-b border-black pb-2">
-        <h2 id="entradaModalTitle" class="text-[12px] uppercase font-bold">+ ENTRADA / COMPRA</h2>
-        <button type="button" onclick="closeEntradaModal()" class="ab-btn px-2 py-0.5 text-[10px]">X</button>
-      </div>
-
-      <div class="space-y-2">
-        <div id="entradaColorSelectWrap" class="hidden space-y-2">
-          <div class="flex items-center justify-between gap-2">
-            <label for="entradaColorSelect" class="block text-[10px] uppercase">ESMALTE (REF / ID) *</label>
-            <button type="button" id="toggleNewColorInEntradaBtn" onclick="toggleNewColorInEntrada()"
-              class="ab-btn px-2 py-0.5 text-[10px] uppercase">
-              + NUEVO COLOR
-            </button>
-          </div>
-          <select id="entradaColorSelect" class="ab-input text-[11px] uppercase"></select>
-
-          <!-- Inline New Color Creation Form -->
-          <div id="entradaNewColorFields" class="hidden ab-subpanel bg-white space-y-2">
-            <div class="text-[10px] uppercase font-bold border-b border-black pb-1">
-              DATOS DEL NUEVO COLOR
-            </div>
-            <div class="grid grid-cols-2 gap-2">
-              <div>
-                <label for="entradaNewRef" class="block text-[10px] uppercase mb-1">REF / ID *</label>
-                <input id="entradaNewRef" type="text" placeholder="EJ: DPC 999" class="ab-input uppercase text-[11px]">
-              </div>
-              <div>
-                <label for="entradaNewTipo" class="block text-[10px] uppercase mb-1">TIPO *</label>
-                <select id="entradaNewTipo" class="ab-input uppercase text-[11px]">
-                  <option value="FONDO">FONDO</option>
-                  <option value="LINEA">LINEA</option>
-                </select>
-              </div>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 items-end">
-              <div>
-                <label for="entradaNewName" class="block text-[10px] uppercase mb-1">NOMBRE DEL COLOR *</label>
-                <input id="entradaNewName" type="text" placeholder="EJ: Turquesa" class="ab-input text-[11px]">
-              </div>
-              <div>
-                <label class="block text-[10px] uppercase mb-1">COLOR VISUAL (HEX)</label>
-                <div class="flex items-center gap-1">
-                  <input id="entradaNewPicker" type="color" value="#F54927" oninput="syncEntradaHexFromPicker()" class="w-10 h-[31px] shrink-0">
-                  <input id="entradaNewHex" type="text" value="#F54927" oninput="syncEntradaPickerFromHex()" class="ab-input uppercase text-[11px]">
-                </div>
-              </div>
-            </div>
-            <div>
-              <label for="entradaNewNotas" class="block text-[10px] uppercase mb-1">NOTAS TÉCNICAS (OPCIONAL)</label>
-              <input id="entradaNewNotas" type="text" placeholder="Ej: Presión recomendada 2.0 bar..." class="ab-input text-[11px]">
-            </div>
-          </div>
-        </div>
-
-        <div>
-          <label for="entradaFecha" class="block text-[10px] uppercase mb-1">FECHA DE COMPRA / FACTURA *</label>
-          <input id="entradaFecha" type="date" class="ab-input text-[11px]">
-        </div>
-
-        <div class="grid grid-cols-2 gap-2">
-          <div>
-            <label for="entradaG" class="block text-[10px] uppercase mb-1">CANTIDAD (G)</label>
-            <input id="entradaG" type="number" inputmode="decimal" step="any" min="0" placeholder="0"
-              oninput="convertEntradaFromG()" class="ab-input">
-          </div>
-          <div>
-            <label for="entradaL" class="block text-[10px] uppercase mb-1">CANTIDAD (L) [1L=1560G]</label>
-            <input id="entradaL" type="number" inputmode="decimal" step="any" min="0" placeholder="0"
-              oninput="convertEntradaFromL()" class="ab-input">
-          </div>
-        </div>
-
-        <div class="grid grid-cols-2 gap-2">
-          <div>
-            <label for="entradaProveedor" class="block text-[10px] uppercase mb-1">PROVEEDOR</label>
-            <input id="entradaProveedor" type="text" placeholder="EJ: 10 Ceramic / Montesa" class="ab-input">
-          </div>
-          <div>
-            <label for="entradaFormato" class="block text-[10px] uppercase mb-1">FORMATO</label>
-            <select id="entradaFormato" class="ab-input uppercase">
-              <option value="Liquido">Liquido</option>
-              <option value="Polvo">Polvo</option>
-            </select>
-          </div>
-        </div>
-
-        <div>
-          <label for="entradaPrecio" class="block text-[10px] uppercase mb-1">PRECIO TOTAL (€ SIN IVA)</label>
-          <input id="entradaPrecio" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0.00" class="ab-input">
-          <div class="text-[9px] text-black/70 uppercase mt-0.5">Base imponible, sin IVA</div>
-        </div>
-
-        <div>
-          <label for="entradaNotas" class="block text-[10px] uppercase mb-1">NOTAS / Nº FACTURA</label>
-          <input id="entradaNotas" type="text" placeholder="EJ: Factura #124" class="ab-input">
-        </div>
-      </div>
-
-      <div class="grid grid-cols-2 gap-2 pt-2 border-t border-black">
-        <button type="button" onclick="closeEntradaModal()" class="ab-btn py-2 text-[10px] uppercase">CANCELAR</button>
-        <button type="button" onclick="saveEntrada()" class="ab-btn-accent py-2 text-[10px] uppercase font-bold">GUARDAR COMPRA</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== MODAL: PESAR / AJUSTAR ==================== -->
-  <div id="ajusteModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-2">
-    <div class="bg-abPanel border border-black w-full max-w-sm p-3 space-y-3">
-      <div class="flex items-center justify-between border-b border-black pb-2">
-        <h2 id="ajusteModalTitle" class="text-[12px] uppercase font-bold">PESAR / AJUSTAR STOCK</h2>
-        <button type="button" onclick="closeAjusteModal()" class="ab-btn px-2 py-0.5 text-[10px]">X</button>
-      </div>
-
-      <div class="space-y-2">
-        <div class="ab-subpanel bg-white flex justify-between text-[11px] uppercase">
-          <span>STOCK ACTUAL EN APP:</span>
-          <span id="ajusteStockActual" class="font-bold">0 g</span>
-        </div>
-
-        <div>
-          <label for="ajustePesoReal" class="block text-[10px] uppercase mb-1">PESO REAL EN BÁSCULA (G) *</label>
-          <input id="ajustePesoReal" type="number" inputmode="decimal" step="any" min="0" placeholder="0"
-            oninput="updateAjustePreview()" class="ab-input text-[18px]">
-        </div>
-
-        <div class="ab-subpanel bg-abBg flex justify-between items-center text-[11px] uppercase">
-          <span>DIFERENCIA:</span>
-          <span id="ajusteDiff" class="font-bold">0 g</span>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-2 gap-2 pt-2 border-t border-black">
-        <button type="button" onclick="closeAjusteModal()" class="ab-btn py-2 text-[10px] uppercase">CANCELAR</button>
-        <button type="button" onclick="saveAjuste()" class="ab-btn-accent py-2 text-[10px] uppercase font-bold">APLICAR AJUSTE</button>
-      </div>
-    </div>
-  </div>
-
   <script>
-    // ==================== STORAGE KEYS & PRELOADED DATA ====================
     const STORAGE_KEYS = {
-      glazes: 'lael_studio_glazes_v3',
-      salidas: 'lael_studio_salidas_v3',
-      entradas: 'lael_studio_entradas_v3',
-      projects: 'lael_studio_projects_v3',
-      operators: 'lael_studio_operators_v3',
-      scriptUrl: 'lael_studio_script_url_v3'
+      sessions: 'lael_machine_sessions_v2',
+      favorites: 'lael_machine_favorites_v1',
+      hornos: 'lael_machine_hornos_v1',
+      scriptUrl: 'lael_machine_script_url_v5'
     };
 
-    const DENSITY_G_PER_L = 1560;
-    const TILE_M2 = 0.0225; // 15x15 cm
-    const MONTH_NAMES = ['ENE', 'FEB', 'MAR', 'ABR', 'MAY', 'JUN', 'JUL', 'AGO', 'SEP', 'OCT', 'NOV', 'DIC'];
-    const DEFAULT_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycby6v7aQJFmENiz1CbLnLQAM9FF_fl-3KN3DieuB8pYiZ4BCH31RWp3yb_xdyakT3pER/exec';
+    const DEFAULT_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwAf_JHZkl0XTvv5ieRNtZdfCK2AMLOUEwH5EBGoI2xhK61aBXTi_mX6rSx9gYKaCPPTw/exec';
+    const INVENTORY_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycby6v7aQJFmENiz1CbLnLQAM9FF_fl-3KN3DieuB8pYiZ4BCH31RWp3yb_xdyakT3pER/exec';
 
-    const DEFAULT_GLAZES = [
-      // FONDO
-      { ref: 'DPC 881', color: 'Corn', provedor: '10 Ceramic', tipo: 'FONDO', hex: '#E8C547', stockReal: 6158.5, stockMin: 1000, notas: 'Buena cobertura a 2.2 bar. Remover bien antes de cargar.' },
-      { ref: 'DPC 874', color: 'Delfin', provedor: '10 Ceramic', tipo: 'FONDO', hex: '#6C8EA4', stockReal: 1714, stockMin: 1000, notas: '' },
-      { ref: 'DPC 878', color: 'Esmeralda verde', provedor: '10 Ceramic', tipo: 'FONDO', hex: '#2E7D5E', stockReal: 1865, stockMin: 1000, notas: '' },
-      { ref: 'DPC 802', color: 'Cobalt', provedor: '10 Ceramic', tipo: 'FONDO', hex: '#1D4E89', stockReal: 435, stockMin: 1000, notas: 'Color intenso, presión baja (1.8-2.0 bar) para evitar goteo.' },
-      { ref: 'DPC 877', color: 'Sky blue', provedor: '10 Ceramic', tipo: 'FONDO', hex: '#7EB6D9', stockReal: 1374, stockMin: 1000, notas: '' },
-      { ref: 'DPC 895', color: 'Verde khaki', provedor: '10 Ceramic', tipo: 'FONDO', hex: '#6B705C', stockReal: 718, stockMin: 1000, notas: '' },
-      { ref: 'DPC 873', color: 'Malvon', provedor: '10 Ceramic', tipo: 'FONDO', hex: '#B54B6B', stockReal: 6430, stockMin: 1000, notas: '' },
-      { ref: 'DPC 825', color: 'Orange', provedor: '10 Ceramic', tipo: 'FONDO', hex: '#E07A38', stockReal: 1200, stockMin: 1000, notas: '' },
-      { ref: 'DPC 894', color: 'Verde manzana', provedor: '10 Ceramic', tipo: 'FONDO', hex: '#7CB342', stockReal: 1800, stockMin: 1000, notas: '' },
-      { ref: 'DPC 892', color: 'Cereza', provedor: '10 Ceramic', tipo: 'FONDO', hex: '#9E2A2B', stockReal: 2403, stockMin: 1000, notas: '' },
-      { ref: 'DPC 854', color: 'Metal lizard', provedor: '10 Ceramic', tipo: 'FONDO', hex: '#4F5D5E', stockReal: 110, stockMin: 1000, notas: 'Pedir reposición urgente. Acabado metálico sensible al grosor.' },
-      { ref: 'DPC 800', color: 'Blanco', provedor: '10 Ceramic', tipo: 'FONDO', hex: '#FFFFFF', stockReal: 11014, stockMin: 1000, notas: 'Base estable. Presión estándar 2.5 bar.' },
-      // LINEA
-      { ref: 'DPC 801', color: 'Negro', provedor: '10 Ceramic', tipo: 'LINEA', hex: '#1A1A1A', stockReal: 3165, stockMin: 1000, notas: 'Fluido. Vigilar viscosidad en sesiones largas.' },
-      { ref: 'DPC 898', color: 'Peach', provedor: '10 Ceramic', tipo: 'LINEA', hex: '#F2B8A2', stockReal: 0, stockMin: 1000, notas: '' },
-      { ref: 'DPC 832', color: 'Choco', provedor: '10 Ceramic', tipo: 'LINEA', hex: '#5C3A21', stockReal: 2457, stockMin: 1000, notas: '' },
-      { ref: 'DPC 809', color: 'Verde Cobalto', provedor: '10 Ceramic', tipo: 'LINEA', hex: '#2A6F68', stockReal: 503, stockMin: 1000, notas: '' },
-      { ref: 'DPC 821', color: 'Rubi', provedor: '10 Ceramic', tipo: 'LINEA', hex: '#A41623', stockReal: 1221, stockMin: 1000, notas: '' },
-      { ref: 'DPC 820', color: 'Blanco Transparente brillo', provedor: '10 Ceramic', tipo: 'LINEA', hex: '#F4F4F0', stockReal: 7750, stockMin: 1000, notas: '' },
-      { ref: 'DPC 27019', color: 'Beige LAEL', provedor: 'Montesa', tipo: 'LINEA', hex: '#D8C8B8', stockReal: 1553, stockMin: 1000, notas: '' },
-      { ref: 'DPC 27015', color: 'Coral LAEL', provedor: 'Montesa', tipo: 'LINEA', hex: '#E07A68', stockReal: 3100, stockMin: 1000, notas: '' },
-      { ref: 'DPC 27016', color: 'Verde LAEL', provedor: 'Montesa', tipo: 'LINEA', hex: '#4D7C5F', stockReal: 3100, stockMin: 1000, notas: '' }
+    const DEFAULT_COLORS = [
+      { ref: 'DPC 881', color: 'Corn', hex: '#E8C547' },
+      { ref: 'DPC 874', color: 'Delfin', hex: '#6C8EA4' },
+      { ref: 'DPC 878', color: 'Esmeralda verde', hex: '#2E7D5E' },
+      { ref: 'DPC 802', color: 'Cobalt', hex: '#1D4E89' },
+      { ref: 'DPC 877', color: 'Sky blue', hex: '#7EB6D9' },
+      { ref: 'DPC 895', color: 'Verde khaki', hex: '#6B705C' },
+      { ref: 'DPC 873', color: 'Malvon', hex: '#B54B6B' },
+      { ref: 'DPC 825', color: 'Orange', hex: '#E07A38' },
+      { ref: 'DPC 894', color: 'Verde manzana', hex: '#7CB342' },
+      { ref: 'DPC 892', color: 'Cereza', hex: '#9E2A2B' },
+      { ref: 'DPC 854', color: 'Metal lizard', hex: '#4F5D5E' },
+      { ref: 'DPC 800', color: 'Blanco', hex: '#FFFFFF' },
+      { ref: 'DPC 801', color: 'Negro', hex: '#1A1A1A' },
+      { ref: 'DPC 898', color: 'Peach', hex: '#F2B8A2' },
+      { ref: 'DPC 832', color: 'Choco', hex: '#5C3A21' },
+      { ref: 'DPC 809', color: 'Verde Cobalto', hex: '#2A6F68' },
+      { ref: 'DPC 821', color: 'Rubi', hex: '#A41623' },
+      { ref: 'DPC 820', color: 'Blanco Transparente brillo', hex: '#F4F4F0' },
+      { ref: 'DPC 27019', color: 'Beige LAEL', hex: '#D8C8B8' },
+      { ref: 'DPC 27015', color: 'Coral LAEL', hex: '#E07A68' },
+      { ref: 'DPC 27016', color: 'Verde LAEL', hex: '#4D7C5F' }
     ];
 
-    const DEFAULT_PROJECTS = [
-      'Modulos', 'Figuras', 'Fondo', 'Formas aguadas', 'Formas aguadas 2', 'Modular error horno'
-    ];
-
-    const DEFAULT_OPERATORS = ['IZ', 'PL', 'OS'];
-
-    const DEFAULT_ENTRADAS = [
-      {
-        uid: 'demo-dec-1',
-        fechaISO: '2026-12-10',
-        ref: 'DPC 800',
-        color: 'Blanco',
-        hex: '#FFFFFF',
-        proveedor: '10 Ceramic',
-        formato: 'Liquido',
-        cantidadG: 7800,
-        cantidadL: 5.0,
-        precioTotal: 112.50,
-        notas: 'Factura #2026-1208',
-        sync: 'LOCAL'
-      },
-      {
-        uid: 'demo-dec-2',
-        fechaISO: '2026-12-03',
-        ref: 'DPC 27015',
-        color: 'Coral LAEL',
-        hex: '#E07A68',
-        proveedor: 'Montesa',
-        formato: 'Liquido',
-        cantidadG: 3120,
-        cantidadL: 2.0,
-        precioTotal: 54.00,
-        notas: 'Factura #M-441',
-        sync: 'LOCAL'
-      },
-      {
-        uid: 'demo-nov-1',
-        fechaISO: '2026-11-18',
-        ref: 'DPC 881',
-        color: 'Corn',
-        hex: '#E8C547',
-        proveedor: '10 Ceramic',
-        formato: 'Liquido',
-        cantidadG: 6240,
-        cantidadL: 4.0,
-        precioTotal: 92.00,
-        notas: 'Factura #2026-1118',
-        sync: 'LOCAL'
-      },
-      {
-        uid: 'demo-nov-2',
-        fechaISO: '2026-11-05',
-        ref: 'DPC 801',
-        color: 'Negro',
-        hex: '#1A1A1A',
-        proveedor: '10 Ceramic',
-        formato: 'Liquido',
-        cantidadG: 3120,
-        cantidadL: 2.0,
-        precioTotal: 48.00,
-        notas: 'Factura #2026-1102',
-        sync: 'LOCAL'
-      }
-    ];
-
-    // ==================== STATE ====================
     let state = {
-      glazes: [],
-      salidas: [],
-      entradas: [],
-      projects: [],
-      operators: [],
+      sessions: [],
+      favorites: [],
+      hornos: [],
+      colors: [...DEFAULT_COLORS],
       scriptUrl: '',
-      enamelFilter: 'TODOS',
-      stockFilter: 'TODOS',
-      selectedEnamel: null,
-      selectedProject: null,
-      selectedOperator: 'IZ',
-      manageProjects: false,
-      manageOperators: false,
-      editingColorRef: null,
-      activeEntradaRef: null,
-      creatingNewColorInEntrada: false,
-      activeAjusteRef: null
+      currentFicheIndex: 0
     };
 
-    // ==================== INIT ====================
+    let activePhotoSessionIndex = -1;
+    let statusTimer = null;
+    let pendingDeleteCallback = null;
+
+    function openConfirmDeleteModal(title, message, onConfirm) {
+      pendingDeleteCallback = typeof onConfirm === 'function' ? onConfirm : null;
+      document.getElementById('confirmDeleteTitle').textContent = title || 'CONFIRMAR ELIMINACIÓN';
+      document.getElementById('confirmDeleteMessage').textContent = message || '¿SEGURO QUE QUIERES ELIMINAR ESTE ELEMENTO?';
+      document.getElementById('confirmDeleteModal').classList.remove('hidden');
+    }
+
+    function closeConfirmDeleteModal() {
+      pendingDeleteCallback = null;
+      document.getElementById('confirmDeleteModal').classList.add('hidden');
+    }
+
     function init() {
-      const now = new Date();
-      document.getElementById('currentDateLabel').textContent = now.toLocaleDateString('es-ES', {
-        day: '2-digit', month: '2-digit', year: 'numeric'
-      });
-
-      state.glazes = loadJSON(STORAGE_KEYS.glazes, DEFAULT_GLAZES);
-      state.salidas = loadJSON(STORAGE_KEYS.salidas, []);
-      state.entradas = loadJSON(STORAGE_KEYS.entradas, DEFAULT_ENTRADAS);
-      state.projects = loadJSON(STORAGE_KEYS.projects, DEFAULT_PROJECTS);
-      state.operators = loadJSON(STORAGE_KEYS.operators, DEFAULT_OPERATORS);
-      if (state.operators.length === 0) state.operators = [...DEFAULT_OPERATORS];
-      state.selectedOperator = state.operators[0];
-
-      try {
-        state.scriptUrl = (localStorage.getItem(STORAGE_KEYS.scriptUrl) || DEFAULT_SCRIPT_URL).trim();
-      } catch {
-        state.scriptUrl = DEFAULT_SCRIPT_URL;
+      const acceptBtn = document.getElementById('confirmDeleteAcceptBtn');
+      if (acceptBtn) {
+        acceptBtn.addEventListener('click', () => {
+          const cb = pendingDeleteCallback;
+          closeConfirmDeleteModal();
+          if (cb) cb();
+        });
       }
+
+      const now = new Date();
+      document.getElementById('currentDateLabel').textContent = now.toLocaleDateString('es-ES');
+      document.getElementById('inFecha').value = now.toISOString().slice(0, 10);
+      document.getElementById('hornoFecha').value = now.toISOString().slice(0, 10);
+
+      try { state.sessions = JSON.parse(localStorage.getItem(STORAGE_KEYS.sessions) || '[]'); } catch { state.sessions = []; }
+      try { state.favorites = JSON.parse(localStorage.getItem(STORAGE_KEYS.favorites) || '[]'); } catch { state.favorites = []; }
+      try { state.hornos = JSON.parse(localStorage.getItem(STORAGE_KEYS.hornos) || '[]'); } catch { state.hornos = []; }
+      try { state.scriptUrl = (localStorage.getItem(STORAGE_KEYS.scriptUrl) || DEFAULT_SCRIPT_URL).trim(); } catch { state.scriptUrl = DEFAULT_SCRIPT_URL; }
       document.getElementById('configScriptUrl').value = state.scriptUrl;
 
+      populateColorSelect();
+      renderFavoritesSelect();
+      renderHornoSelectInSession();
+      initHornoSteps();
+      renderHornoProfiles();
+      setLlavePaso('4');
       updateSyncIndicator();
-      renderRegistroEnamels();
-      renderProjects();
-      renderOperators();
-      renderStock();
-      populateFacturasMonthOptions();
-      renderFacturas();
-      renderColoresManager();
       renderHistorial();
-      updateCalculations();
+      renderFicheSelect();
+      renderFiche();
     }
 
-    function loadJSON(key, fallback) {
-      try {
-        const raw = localStorage.getItem(key);
-        if (!raw) return JSON.parse(JSON.stringify(fallback));
-        return JSON.parse(raw);
-      } catch {
-        return JSON.parse(JSON.stringify(fallback));
-      }
-    }
+    function saveSessionsLocal() { try { localStorage.setItem(STORAGE_KEYS.sessions, JSON.stringify(state.sessions)); } catch {} }
+    function saveFavoritesLocal() { try { localStorage.setItem(STORAGE_KEYS.favorites, JSON.stringify(state.favorites)); } catch {} }
+    function saveHornosLocal() { try { localStorage.setItem(STORAGE_KEYS.hornos, JSON.stringify(state.hornos)); } catch {} }
 
-    function saveJSON(key, data) {
-      try { localStorage.setItem(key, JSON.stringify(data)); } catch {}
-    }
-
-    function getCurrentYearMonth() {
-      const now = new Date();
-      const y = now.getFullYear();
-      const m = String(now.getMonth() + 1).padStart(2, '0');
-      return `${y}-${m}`;
-    }
-
-    function formatMonthLabel(ym) {
-      if (!ym || !ym.includes('-')) return ym;
-      const [y, m] = ym.split('-');
-      const idx = Math.max(0, Math.min(11, Number(m) - 1));
-      return `${MONTH_NAMES[idx]} ${y}`;
-    }
-
-    function formatISOToES(iso) {
-      if (!iso || !iso.includes('-')) return iso || '';
-      const [y, m, d] = iso.split('-');
-      return `${d}/${m}/${y}`;
-    }
-
-    // ==================== STATUS BAR ====================
-    let statusTimer = null;
     function showStatus(msg, type = 'ok') {
       const bar = document.getElementById('statusBar');
-      const txt = document.getElementById('statusBarText');
-      txt.textContent = msg;
+      document.getElementById('statusBarText').textContent = msg;
       bar.className = 'border-t border-black px-3 py-1.5 text-[10px] uppercase flex items-center justify-between';
-      if (type === 'error') bar.classList.add('bg-abAccent', 'text-black');
-      else if (type === 'info') bar.classList.add('bg-black', 'text-white');
-      else bar.classList.add('bg-white', 'text-black');
+      if (type === 'error') bar.classList.add('bg-black', 'text-abAccent');
+      else if (type === 'info') bar.classList.add('bg-white', 'text-black');
+      else bar.classList.add('bg-abAccent', 'text-black');
       bar.classList.remove('hidden');
       clearTimeout(statusTimer);
-      statusTimer = setTimeout(hideStatus, 4000);
+      statusTimer = setTimeout(hideStatus, 3800);
+    }
+    function hideStatus() { document.getElementById('statusBar').classList.add('hidden'); }
+
+    function updateSyncIndicator() {
+      const el = document.getElementById('syncIndicator');
+      el.textContent = state.scriptUrl ? 'SHEETS: CONECTADO' : 'SHEETS: LOCAL';
     }
 
-    function hideStatus() {
-      document.getElementById('statusBar').classList.add('hidden');
-    }
-
-    // ==================== NAVIGATION ====================
     function switchView(view) {
       const map = {
-        registro: ['viewRegistro', 'tabBtnRegistro'],
-        stock: ['viewStock', 'tabBtnStock'],
-        facturas: ['viewFacturas', 'tabBtnFacturas'],
-        colores: ['viewColores', 'tabBtnColores'],
+        session: ['viewSession', 'tabBtnSession'],
+        fiche: ['viewFiche', 'tabBtnFiche'],
         historial: ['viewHistorial', 'tabBtnHistorial'],
+        favoritos: ['viewFavoritos', 'tabBtnFavoritos'],
+        horno: ['viewHorno', 'tabBtnHorno'],
         config: ['viewConfig', 'tabBtnConfig']
       };
       Object.keys(map).forEach(k => {
         const [secId, btnId] = map[k];
-        const sec = document.getElementById(secId);
-        const btn = document.getElementById(btnId);
-        if (k === view) {
-          sec.classList.remove('hidden');
-          btn.classList.add('ab-btn-active');
-        } else {
-          sec.classList.add('hidden');
-          btn.classList.remove('ab-btn-active');
-        }
+        document.getElementById(secId).classList.toggle('hidden', k !== view);
+        document.getElementById(btnId).classList.toggle('ab-btn-active', k === view);
       });
-
-      if (view === 'stock') renderStock();
-      if (view === 'facturas') { populateFacturasMonthOptions(); renderFacturas(); }
-      if (view === 'colores') renderColoresManager();
+      if (view === 'fiche') { renderFicheSelect(); renderFiche(); }
       if (view === 'historial') renderHistorial();
+      if (view === 'favoritos') renderFavoritosManager();
+      if (view === 'horno') renderHornoProfiles();
     }
 
-    function updateSyncIndicator() {
-      const el = document.getElementById('syncIndicator');
-      if (state.scriptUrl) {
-        el.textContent = 'SHEETS: CONECTADO';
-        el.className = 'uppercase text-abAccent font-medium';
-      } else {
-        el.textContent = 'SHEETS: LOCAL';
-        el.className = 'uppercase text-black/60';
-      }
-    }
-
-    // ==================== TAB 1: REGISTRO ====================
-    function setEnamelFilter(filter) {
-      state.enamelFilter = filter;
-      ['Todos', 'Fondo', 'Linea'].forEach(f => {
-        const btn = document.getElementById('filter' + f);
-        if (f.toUpperCase() === filter.toUpperCase()) btn.classList.add('ab-btn-active');
-        else btn.classList.remove('ab-btn-active');
-      });
-      renderRegistroEnamels();
-    }
-
-    function renderRegistroEnamels() {
-      const grid = document.getElementById('registroEnamelGrid');
-      const q = (document.getElementById('enamelSearch').value || '').trim().toLowerCase();
-      grid.innerHTML = '';
-
-      state.glazes.forEach(item => {
-        if (state.enamelFilter !== 'TODOS' && item.tipo.toUpperCase() !== state.enamelFilter.toUpperCase()) return;
-        const match = !q || item.ref.toLowerCase().includes(q) || item.color.toLowerCase().includes(q);
-        if (!match) return;
-
-        const isSelected = state.selectedEnamel && state.selectedEnamel.ref === item.ref;
-        const hasNote = Boolean((item.notas || '').trim());
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.onclick = () => {
-          state.selectedEnamel = item;
-          renderRegistroEnamels();
-        };
-        btn.className = `ab-btn p-2 text-left flex items-center gap-2 min-w-0 ${isSelected ? 'ab-btn-active' : 'bg-abBg'}`;
-        btn.innerHTML = `
-          <span class="w-6 h-6 shrink-0 border border-black" style="background-color:${escapeHtml(item.hex || '#D4D4D4')}"></span>
-          <span class="min-w-0 flex-1">
-            <span class="block text-[10px] font-medium truncate leading-tight">${escapeHtml(item.ref)}${hasNote ? ' *' : ''}</span>
-            <span class="block text-[10px] truncate opacity-80 leading-tight">${escapeHtml(item.color)}</span>
-          </span>
-        `;
-        grid.appendChild(btn);
-      });
-
-      const bar = document.getElementById('selectedEnamelBar');
-      const noteBox = document.getElementById('selectedNoteBox');
-      if (state.selectedEnamel) {
-        const current = state.glazes.find(g => g.ref === state.selectedEnamel.ref) || state.selectedEnamel;
-        bar.classList.remove('hidden');
-        document.getElementById('selectedSwatch').style.backgroundColor = current.hex || '#D4D4D4';
-        document.getElementById('selectedLabel').textContent = `${current.ref} — ${current.color} [${current.tipo}]`;
-        document.getElementById('selectedStockHint').textContent = `STOCK: ${formatNum(current.stockReal)} G`;
-
-        if ((current.notas || '').trim()) {
-          noteBox.classList.remove('hidden');
-          document.getElementById('selectedNoteText').textContent = current.notas.trim();
-        } else {
-          noteBox.classList.add('hidden');
-        }
-      } else {
-        bar.classList.add('hidden');
-      }
-    }
-
-    function jumpToEditSelectedNote() {
-      if (!state.selectedEnamel) return;
-      const ref = state.selectedEnamel.ref;
-      switchView('colores');
-      startEditColor(ref);
-      document.getElementById('colorNotasInput').focus();
-    }
-
-    function clearSelectedEnamel() {
-      state.selectedEnamel = null;
-      renderRegistroEnamels();
-    }
-
-    function adjustWeight(id, delta) {
-      const el = document.getElementById(id);
-      const val = parseFloat(el.value) || 0;
-      el.value = Math.max(0, val + delta);
-      updateCalculations();
-    }
-
-    function setWeight(id, val) {
-      document.getElementById(id).value = val;
-      updateCalculations();
-    }
-
-    function updateCalculations() {
-      const iniStr = document.getElementById('inputInicial').value;
-      const finStr = document.getElementById('inputFinal').value;
-      const outG = document.getElementById('readoutGastadaG');
-      const outL = document.getElementById('readoutGastadaL');
-      const warn = document.getElementById('calcWarning');
-
-      if (iniStr === '' || finStr === '') {
-        outG.textContent = '—';
-        outL.textContent = '—';
-        warn.classList.add('hidden');
-      } else {
-        const g = parseFloat(iniStr) - parseFloat(finStr);
-        const l = g / DENSITY_G_PER_L;
-        outG.textContent = `${formatNum(g)} g`;
-        outL.textContent = `${l.toFixed(2)} L`;
-        if (g < 0) warn.classList.remove('hidden');
-        else warn.classList.add('hidden');
-      }
-
-      const az = parseFloat(document.getElementById('inputAzulejos').value) || 0;
-      document.getElementById('readoutM2').textContent = `${(az * TILE_M2).toFixed(2)} m²`;
-    }
-
-    // ==================== PROYECTOS & OPERADORES ====================
-    function toggleManageProjects() {
-      state.manageProjects = !state.manageProjects;
-      const btn = document.getElementById('toggleManageProjectsBtn');
-      btn.textContent = state.manageProjects ? 'LISTO' : 'GESTIONAR';
-      btn.classList.toggle('ab-btn-active', state.manageProjects);
-      renderProjects();
-    }
-
-    function renderProjects() {
-      const grid = document.getElementById('projectGrid');
-      grid.innerHTML = '';
-      state.projects.forEach((p, idx) => {
-        const wrap = document.createElement('div');
-        wrap.className = 'flex items-stretch';
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = `ab-btn flex-1 py-2 px-1.5 text-[10px] uppercase truncate ${state.selectedProject === p ? 'ab-btn-active' : 'bg-abBg'}`;
-        btn.textContent = p;
-        btn.title = p;
-        btn.onclick = () => {
-          state.selectedProject = p;
-          document.getElementById('inputOtroProyecto').value = '';
-          renderProjects();
-        };
-        wrap.appendChild(btn);
-
-        if (state.manageProjects) {
-          const del = document.createElement('button');
-          del.type = 'button';
-          del.className = 'ab-btn-accent px-2 text-[11px] border-l-0 shrink-0';
-          del.textContent = '×';
-          del.onclick = () => {
-            const removed = state.projects.splice(idx, 1)[0];
-            if (state.selectedProject === removed) state.selectedProject = null;
-            saveJSON(STORAGE_KEYS.projects, state.projects);
-            renderProjects();
-            showStatus(`OK: PROYECTO BORRADO (${removed}).`, 'info');
-          };
-          wrap.appendChild(del);
-        }
-        grid.appendChild(wrap);
+    function setLlavePaso(val) {
+      const v = String(val || '4');
+      document.getElementById('inLlavePaso').value = v;
+      document.querySelectorAll('.llave-btn').forEach(btn => {
+        btn.classList.toggle('ab-btn-active', btn.dataset.llave === v);
       });
     }
 
-    function saveNewProject() {
-      const input = document.getElementById('inputOtroProyecto');
-      const name = input.value.trim();
-      if (!name) return showStatus('ERR: ESCRIBE UN NOMBRE DE PROYECTO.', 'error');
-      const existing = state.projects.find(p => p.toLowerCase() === name.toLowerCase());
-      if (existing) {
-        state.selectedProject = existing;
-      } else {
-        state.projects.push(name);
-        state.selectedProject = name;
-        saveJSON(STORAGE_KEYS.projects, state.projects);
-      }
-      input.value = '';
-      renderProjects();
-      showStatus(`OK: PROYECTO GUARDADO (${state.selectedProject}).`, 'ok');
-    }
-
-    function onCustomProjectInput() {
-      if (document.getElementById('inputOtroProyecto').value.trim()) {
-        state.selectedProject = null;
-        renderProjects();
-      }
-    }
-
-    function toggleManageOperators() {
-      state.manageOperators = !state.manageOperators;
-      const btn = document.getElementById('toggleManageOperatorsBtn');
-      btn.textContent = state.manageOperators ? 'LISTO' : 'GESTIONAR';
-      btn.classList.toggle('ab-btn-active', state.manageOperators);
-      renderOperators();
-    }
-
-    function renderOperators() {
-      const grid = document.getElementById('operatorGrid');
-      grid.innerHTML = '';
-      state.operators.forEach((op, idx) => {
-        const wrap = document.createElement('div');
-        wrap.className = 'flex items-stretch';
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = `ab-btn flex-1 py-2 px-1.5 text-[10px] uppercase truncate ${state.selectedOperator === op ? 'ab-btn-active' : 'bg-abBg'}`;
-        btn.textContent = op;
-        btn.onclick = () => {
-          state.selectedOperator = op;
-          document.getElementById('inputOtroOperador').value = '';
-          renderOperators();
-        };
-        wrap.appendChild(btn);
-
-        if (state.manageOperators) {
-          const del = document.createElement('button');
-          del.type = 'button';
-          del.className = 'ab-btn-accent px-2 text-[11px] border-l-0 shrink-0';
-          del.textContent = '×';
-          del.onclick = () => {
-            const removed = state.operators.splice(idx, 1)[0];
-            if (state.selectedOperator === removed) state.selectedOperator = state.operators[0] || null;
-            saveJSON(STORAGE_KEYS.operators, state.operators);
-            renderOperators();
-            showStatus(`OK: OPERADOR BORRADO (${removed}).`, 'info');
-          };
-          wrap.appendChild(del);
-        }
-        grid.appendChild(wrap);
+    function populateColorSelect() {
+      const sel = document.getElementById('inEsmalteColor');
+      const prev = sel.value;
+      sel.innerHTML = '<option value="">SELECCIONAR COLOR...</option>';
+      state.colors.forEach(c => {
+        const opt = document.createElement('option');
+        opt.value = `${c.ref} ${c.color}`;
+        opt.dataset.hex = c.hex || '#FFFFFF';
+        opt.textContent = `${c.ref} — ${c.color}`;
+        sel.appendChild(opt);
       });
+      if (prev) sel.value = prev;
+      onColorSelectChange();
     }
 
-    function saveNewOperator() {
-      const input = document.getElementById('inputOtroOperador');
-      const name = input.value.trim().toUpperCase();
-      if (!name) return showStatus('ERR: ESCRIBE UN NOMBRE DE OPERADOR.', 'error');
-      const existing = state.operators.find(o => o.toLowerCase() === name.toLowerCase());
-      if (existing) {
-        state.selectedOperator = existing;
-      } else {
-        state.operators.push(name);
-        state.selectedOperator = name;
-        saveJSON(STORAGE_KEYS.operators, state.operators);
-      }
-      input.value = '';
-      renderOperators();
-      showStatus(`OK: OPERADOR GUARDADO (${state.selectedOperator}).`, 'ok');
+    function onColorSelectChange() {
+      const sel = document.getElementById('inEsmalteColor');
+      const opt = sel.options[sel.selectedIndex];
+      document.getElementById('inEsmalteSwatch').style.backgroundColor = (opt && opt.dataset.hex) ? opt.dataset.hex : '#FFFFFF';
     }
 
-    function onCustomOperatorInput() {
-      if (document.getElementById('inputOtroOperador').value.trim()) {
-        state.selectedOperator = null;
-        renderOperators();
-      }
+    function getSelectedColorObj() {
+      const sel = document.getElementById('inEsmalteColor');
+      const opt = sel.options[sel.selectedIndex];
+      return {
+        esmalteColor: sel.value || '',
+        esmalteHex: (opt && opt.dataset.hex) ? opt.dataset.hex : '#FFFFFF'
+      };
     }
 
-    // ==================== SAVE SALIDA ====================
-    async function saveSalida() {
-      if (!state.selectedEnamel) return showStatus('ERR: SELECCIONA UN REF / ID (ESMALTE).', 'error');
-      const iniStr = document.getElementById('inputInicial').value;
-      const finStr = document.getElementById('inputFinal').value;
-      if (iniStr === '' || finStr === '') return showStatus('ERR: INTRODUCE CANTIDAD INICIAL Y FINAL (G).', 'error');
+    // ==================== SAVE SESSION ====================
+    async function saveSession() {
+      const proyecto = document.getElementById('inProyecto').value.trim().toUpperCase();
+      if (!proyecto) return showStatus('ERR: INTRODUCE UN PROYECTO.', 'error');
 
-      const proyecto = document.getElementById('inputOtroProyecto').value.trim() || state.selectedProject;
-      if (!proyecto) return showStatus('ERR: SELECCIONA O ESCRIBE UN PROYECTO.', 'error');
-
-      const operador = document.getElementById('inputOtroOperador').value.trim().toUpperCase() || state.selectedOperator;
-      if (!operador) return showStatus('ERR: SELECCIONA O ESCRIBE UN OPERADOR.', 'error');
-
-      const cantInicial = parseFloat(iniStr);
-      const cantFinal = parseFloat(finStr);
-      const gastadaG = +(cantInicial - cantFinal).toFixed(2);
-      const gastadaL = +(gastadaG / DENSITY_G_PER_L).toFixed(2);
-      const azRaw = document.getElementById('inputAzulejos').value.trim();
-      const azulejos = azRaw === '' ? '' : Number(azRaw);
-      const m2 = azulejos === '' ? '' : +(azulejos * TILE_M2).toFixed(2);
-      const viscosidad = document.getElementById('inputViscosidad').value.trim();
-
-      const glaze = state.glazes.find(g => g.ref === state.selectedEnamel.ref);
-      if (glaze) {
-        glaze.stockReal = Math.max(0, +(Number(glaze.stockReal) - gastadaG).toFixed(2));
-        saveJSON(STORAGE_KEYS.glazes, state.glazes);
-      }
-
-      const now = new Date();
+      const { esmalteColor, esmalteHex } = getSelectedColorObj();
+      const nextNum = String(state.sessions.length + 1).padStart(3, '0');
       const entry = {
-        uid: Date.now().toString(),
-        fecha: now.toLocaleDateString('es-ES'),
-        hora: now.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }),
-        ref: state.selectedEnamel.ref,
-        color: state.selectedEnamel.color,
-        hex: state.selectedEnamel.hex,
-        cantInicial,
-        cantFinal,
-        gastadaG,
-        gastadaL,
-        azulejos,
-        m2,
-        viscosidad,
+        id: `SES-${nextNum}`,
+        fecha: document.getElementById('inFecha').value || new Date().toISOString().slice(0, 10),
+        operador: document.getElementById('inOperador').value,
         proyecto,
-        operador,
-        sync: 'LOCAL'
+        programa: document.getElementById('inPrograma').value.trim().toUpperCase(),
+        programaHorno: document.getElementById('inProgramaHorno').value,
+        presionGeneral: document.getElementById('inPresionGeneral').value.trim(),
+        pistola: document.getElementById('inPistola').value,
+        boquilla: document.getElementById('inBoquilla').value.trim(),
+        caudalAguja: document.getElementById('inCaudalAguja').value.trim(),
+        palmito: document.getElementById('inPalmito').value.trim(),
+        bomba: document.getElementById('inBomba').value,
+        reguladorPresion: document.getElementById('inReguladorPresion').value.trim(),
+        llavePaso: document.getElementById('inLlavePaso').value || '4',
+        retorno: document.getElementById('inRetorno').value,
+        alturaZ: document.getElementById('inAlturaZ').value.trim(),
+        velocidadF: document.getElementById('inVelocidadF').value.trim(),
+        spacing: document.getElementById('inSpacing').value.trim(),
+        preDelayIni: document.getElementById('inPreDelayIni').value.trim(),
+        postDelayIni: document.getElementById('inPostDelayIni').value.trim(),
+        preDelayFin: document.getElementById('inPreDelayFin').value.trim(),
+        postDelayFin: document.getElementById('inPostDelayFin').value.trim(),
+        esmalteColor,
+        esmalteHex,
+        capas: document.getElementById('inCapas').value.trim(),
+        viscosidad: document.getElementById('inViscosidad').value.trim(),
+        notas: document.getElementById('inNotas').value.trim(),
+        favorito: false,
+        fotos: []
       };
 
-      state.salidas.unshift(entry);
-      saveJSON(STORAGE_KEYS.salidas, state.salidas);
+      state.sessions.unshift(entry);
+      state.currentFicheIndex = 0;
+      saveSessionsLocal();
 
       if (state.scriptUrl) {
-        const ok = await postToSheets({
-          action: 'salida',
-          ref: entry.ref,
-          color: entry.color,
-          cantInicial,
-          cantFinal,
-          azulejos,
-          viscosidad,
-          proyecto,
-          operador
-        });
-        entry.sync = ok ? 'SHEETS' : 'ERR';
-        saveJSON(STORAGE_KEYS.salidas, state.salidas);
-        showStatus(ok
-          ? `OK: GUARDADO Y ENVIADO A SHEETS (${entry.ref} // -${formatNum(gastadaG)}G)`
-          : 'GUARDADO EN LOCAL (ERROR DE ENVÍO A SHEETS)', ok ? 'ok' : 'error');
-      } else {
-        showStatus(`OK: GUARDADO EN LOCAL (${entry.ref} // -${formatNum(gastadaG)}G)`, 'ok');
+        try {
+          await fetch(state.scriptUrl, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'session', ...entry })
+          });
+        } catch {}
       }
 
-      state.selectedEnamel = null;
-      document.getElementById('enamelSearch').value = '';
-      document.getElementById('inputInicial').value = '';
-      document.getElementById('inputFinal').value = '';
-      document.getElementById('inputAzulejos').value = '';
-      document.getElementById('inputViscosidad').value = '';
-      document.getElementById('inputOtroProyecto').value = '';
-      state.selectedProject = null;
-
-      renderRegistroEnamels();
-      renderProjects();
-      renderStock();
+      showStatus(`OK: SESIÓN ${entry.id} GUARDADA.`, 'ok');
       renderHistorial();
-      updateCalculations();
+      renderFicheSelect();
+      renderFiche();
     }
 
-    // ==================== TAB 2: STOCK ====================
-    function setStockFilter(f) {
-      state.stockFilter = f;
-      document.getElementById('stockFilterTodos').classList.toggle('ab-btn-active', f === 'TODOS');
-      document.getElementById('stockFilterAlerta').classList.toggle('ab-btn-active', f === 'ALERTA');
-      renderStock();
+    function applyDataToForm(d, isProfile = false) {
+      if (!d) return;
+      document.getElementById('inPresionGeneral').value = d.presionGeneral || '';
+      document.getElementById('inPistola').value = (d.pistola || 'P1').startsWith('P2') ? 'P2' : 'P1';
+      document.getElementById('inBoquilla').value = d.boquilla || '';
+      document.getElementById('inCaudalAguja').value = d.caudalAguja || '';
+      document.getElementById('inPalmito').value = d.palmito || '';
+      document.getElementById('inBomba').value = d.bomba || 'T1';
+      document.getElementById('inReguladorPresion').value = d.reguladorPresion || '';
+      setLlavePaso(d.llavePaso || '4');
+      document.getElementById('inRetorno').value = d.retorno || 'CERRADO';
+      document.getElementById('inAlturaZ').value = d.alturaZ || '';
+      document.getElementById('inVelocidadF').value = d.velocidadF || '';
+      document.getElementById('inSpacing').value = d.spacing || '';
+      document.getElementById('inPreDelayIni').value = d.preDelayIni || '';
+      document.getElementById('inPostDelayIni').value = d.postDelayIni || '';
+      document.getElementById('inPreDelayFin').value = d.preDelayFin || '';
+      document.getElementById('inPostDelayFin').value = d.postDelayFin || '';
+
+      if (isProfile) {
+        document.getElementById('inFecha').value = new Date().toISOString().slice(0, 10);
+        document.getElementById('inProyecto').value = '';
+        document.getElementById('inPrograma').value = '';
+        document.getElementById('inProgramaHorno').value = '';
+      } else {
+        document.getElementById('inFecha').value = d.fecha || new Date().toISOString().slice(0, 10);
+        document.getElementById('inOperador').value = d.operador || 'IZ';
+        document.getElementById('inProyecto').value = d.proyecto || '';
+        document.getElementById('inPrograma').value = d.programa || '';
+        document.getElementById('inProgramaHorno').value = d.programaHorno || '';
+        document.getElementById('inEsmalteColor').value = d.esmalteColor || '';
+        onColorSelectChange();
+        document.getElementById('inCapas').value = d.capas || '';
+        document.getElementById('inViscosidad').value = d.viscosidad || '';
+        document.getElementById('inNotas').value = d.notas || '';
+      }
     }
 
-    function renderStock() {
-      const tbody = document.getElementById('stockTableBody');
-      const mobileList = document.getElementById('stockMobileList');
-      const q = (document.getElementById('stockSearch').value || '').trim().toLowerCase();
-      tbody.innerHTML = '';
-      mobileList.innerHTML = '';
+    // ==================== PERFILES (04) ====================
+    function createProfileFromSession(idx) {
+      const s = state.sessions[idx];
+      if (!s) return;
+      const profile = {
+        nombre: `PERFIL ${state.favorites.length + 1}`,
+        presionGeneral: s.presionGeneral || '',
+        pistola: s.pistola || 'P1',
+        boquilla: s.boquilla || '',
+        caudalAguja: s.caudalAguja || '',
+        palmito: s.palmito || '',
+        bomba: s.bomba || 'T1',
+        reguladorPresion: s.reguladorPresion || '',
+        llavePaso: s.llavePaso || '4',
+        retorno: s.retorno || 'CERRADO',
+        alturaZ: s.alturaZ || '',
+        velocidadF: s.velocidadF || '',
+        spacing: s.spacing || '',
+        preDelayIni: s.preDelayIni || '',
+        postDelayIni: s.postDelayIni || '',
+        preDelayFin: s.preDelayFin || '',
+        postDelayFin: s.postDelayFin || ''
+      };
+      state.favorites.unshift(profile);
+      saveFavoritesLocal();
+      renderFavoritesSelect();
+      renderFavoritosManager();
+      showStatus(`OK: AÑADIDO A 04 PERFILES (${profile.nombre}).`, 'ok');
+    }
 
-      let alertas = 0;
-      let totalG = 0;
-      state.glazes.forEach(g => {
-        const s = Number(g.stockReal) || 0;
-        const min = Number(g.stockMin) || 1000;
-        totalG += s;
-        if (s < min) alertas++;
+    function saveProfileFromCurrentFiche() {
+      createProfileFromSession(state.currentFicheIndex);
+    }
+
+    function renderFavoritesSelect() {
+      const sel = document.getElementById('favoritesSelect');
+      sel.innerHTML = '<option value="">CARGAR PERFIL...</option>';
+      state.favorites.forEach((f, idx) => {
+        const opt = document.createElement('option');
+        opt.value = String(idx);
+        opt.textContent = f.nombre || `PERFIL ${idx + 1}`;
+        sel.appendChild(opt);
       });
+    }
 
-      // Strictly sum ONLY current month & year entries
-      const currentYM = getCurrentYearMonth();
-      const gastoMes = state.entradas
-        .filter(e => String(e.fechaISO || '').startsWith(currentYM))
-        .reduce((acc, e) => acc + (Number(e.precioTotal) || 0), 0);
+    function loadProfileFromSelect() {
+      const sel = document.getElementById('favoritesSelect');
+      if (sel.value === '') return;
+      const idx = Number(sel.value);
+      const p = state.favorites[idx];
+      if (!p) return;
+      applyDataToForm(p, true);
+      sel.value = '';
+      showStatus(`OK: PERFIL "${p.nombre}" CARGADO (SOLO MÁQUINA).`, 'ok');
+    }
 
-      document.getElementById('kpiAlertas').textContent = alertas;
-      document.getElementById('kpiStockKg').textContent = `${(totalG / 1000).toFixed(2)} kg`;
-      document.getElementById('kpiGastoMesLabel').textContent = `GASTO COMPRAS (${formatMonthLabel(currentYM)}, SIN IVA)`;
-      document.getElementById('kpiGastoMesEur').textContent = `${gastoMes.toFixed(2)} €`;
+    function renderFavoritosManager() {
+      const list = document.getElementById('favoritosList');
+      const empty = document.getElementById('favoritosEmpty');
+      list.innerHTML = '';
+      if (state.favorites.length === 0) {
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+      state.favorites.forEach((f, idx) => {
+        const card = document.createElement('div');
+        card.className = 'bg-white border border-black p-2.5 space-y-2';
+        card.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-black/20 pb-1.5">
+            <input type="text" value="${escapeHtml(f.nombre || `PERFIL ${idx + 1}`)}"
+              onchange="renameProfile(${idx}, this.value)"
+              class="ab-input py-1 px-2 text-[11px] font-bold uppercase flex-1 min-w-[160px]">
+            <div class="flex items-center gap-1">
+              <button type="button" onclick="loadProfileByIndex(${idx})" class="ab-btn-accent px-2.5 py-1 text-[10px] uppercase font-bold">CARGAR</button>
+              <button type="button" onclick="deleteProfile(${idx})" class="ab-btn px-2.5 py-1 text-[10px] uppercase">×</button>
+            </div>
+          </div>
+          <div class="text-[10px] uppercase text-black/80 flex flex-wrap gap-x-3 gap-y-1">
+            <span>COMP: <b>${escapeHtml(f.presionGeneral || '-')}</b></span>
+            <span>PIST: <b>${escapeHtml(f.pistola || '-')}</b></span>
+            <span>BOQ: <b>${escapeHtml(f.boquilla || '-')}</b></span>
+            <span>BOMBA: <b>${escapeHtml(f.bomba || '-')}</b></span>
+            <span>REG: <b>${escapeHtml(f.reguladorPresion || '-')}</b></span>
+            <span>LLAVE: <b>${escapeHtml(f.llavePaso || '-')}</b></span>
+            <span>Z: <b>${escapeHtml(f.alturaZ || '-')}</b></span>
+            <span>F: <b>${escapeHtml(f.velocidadF || '-')}</b></span>
+            <span>SP: <b>${escapeHtml(f.spacing || '-')}</b></span>
+          </div>
+        `;
+        list.appendChild(card);
+      });
+    }
 
-      state.glazes.forEach(item => {
-        const stockG = Number(item.stockReal) || 0;
-        const min = Number(item.stockMin) || 1000;
-        const isLow = stockG < min;
-        if (state.stockFilter === 'ALERTA' && !isLow) return;
-        const match = !q || item.ref.toLowerCase().includes(q) || item.color.toLowerCase().includes(q);
-        if (!match) return;
+    function renameProfile(idx, newName) {
+      if (!state.favorites[idx]) return;
+      state.favorites[idx].nombre = String(newName || '').trim().toUpperCase() || `PERFIL ${idx + 1}`;
+      saveFavoritesLocal();
+      renderFavoritesSelect();
+      showStatus('OK: PERFIL RENOMBRADO.', 'info');
+    }
 
-        const stockL = stockG / DENSITY_G_PER_L;
-        const refArg = JSON.stringify(item.ref);
+    function loadProfileByIndex(idx) {
+      const p = state.favorites[idx];
+      if (!p) return;
+      applyDataToForm(p, true);
+      switchView('session');
+      showStatus(`OK: PERFIL "${p.nombre}" CARGADO EN 01 SESIÓN.`, 'ok');
+    }
+
+    function deleteProfile(idx) {
+      const p = state.favorites[idx];
+      if (!p) return;
+      openConfirmDeleteModal(
+        'ELIMINAR PERFIL',
+        `¿SEGURO QUE QUIERES ELIMINAR EL PERFIL "${p.nombre || `PERFIL ${idx + 1}`}"?`,
+        () => {
+          state.favorites.splice(idx, 1);
+          saveFavoritesLocal();
+          renderFavoritesSelect();
+          renderFavoritosManager();
+          showStatus('OK: PERFIL ELIMINADO.', 'info');
+        }
+      );
+    }
+
+    // ==================== HISTORIAL (03) ====================
+    function toggleFavoriteByIndex(idx) {
+      const s = state.sessions[idx];
+      if (!s) return;
+      s.favorito = !s.favorito;
+      saveSessionsLocal();
+      renderHistorial();
+      if (state.currentFicheIndex === idx) renderFiche();
+    }
+
+    function triggerPhotoForSession(idx) {
+      activePhotoSessionIndex = idx;
+      const input = document.getElementById('photoFileInput');
+      if (input) { input.value = ''; input.click(); }
+    }
+
+    function triggerCameraForSession(idx) {
+      activePhotoSessionIndex = idx;
+      const input = document.getElementById('photoCameraInput');
+      if (input) { input.value = ''; input.click(); }
+    }
+
+    function triggerPhotoForCurrentFiche() {
+      if (!state.sessions.length) return;
+      triggerPhotoForSession(state.currentFicheIndex);
+    }
+
+    function triggerCameraForCurrentFiche() {
+      if (!state.sessions.length) return;
+      triggerCameraForSession(state.currentFicheIndex);
+    }
+
+    function handlePhotoFileSelected(event) {
+      const files = Array.from(event.target.files || []);
+      if (!files.length || activePhotoSessionIndex < 0) return;
+      const session = state.sessions[activePhotoSessionIndex];
+      if (!session) return;
+      if (!Array.isArray(session.fotos)) session.fotos = [];
+
+      files.forEach(file => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          session.fotos.push({ name: file.name || 'foto.jpg', dataUrl: reader.result });
+          saveSessionsLocal();
+          renderHistorial();
+          renderFiche();
+        };
+        reader.readAsDataURL(file);
+      });
+      showStatus(`OK: ${files.length} FOTO(S) AÑADIDA(S).`, 'ok');
+    }
+
+    function deletePhotoFromSession(sessionIdx, photoIdx) {
+      const session = state.sessions[sessionIdx];
+      if (!session || !Array.isArray(session.fotos)) return;
+      session.fotos.splice(photoIdx, 1);
+      saveSessionsLocal();
+      renderHistorial();
+      renderFiche();
+      showStatus('OK: FOTO ELIMINADA.', 'info');
+    }
+
+    function getColorNameOnly(esmalteColor) {
+      const raw = String(esmalteColor || '').trim();
+      if (!raw) return '-';
+      const cleaned = raw.replace(/^DPC\s*\d+\s*[—-]?\s*/i, '').trim();
+      return cleaned || raw;
+    }
+
+    function renderHistorial() {
+      const tbody = document.getElementById('histTableBody');
+      const mobile = document.getElementById('histMobileList');
+      const empty = document.getElementById('histEmpty');
+      if (!tbody || !mobile || !empty) return;
+
+      const q = (document.getElementById('histSearch')?.value || '').trim().toLowerCase();
+      tbody.innerHTML = '';
+      mobile.innerHTML = '';
+
+      const filtered = state.sessions
+        .map((s, idx) => ({ s, idx }))
+        .filter(({ s }) => {
+          if (!q) return true;
+          return (
+            String(s.proyecto || '').toLowerCase().includes(q) ||
+            String(s.esmalteColor || '').toLowerCase().includes(q) ||
+            String(s.programa || '').toLowerCase().includes(q) ||
+            String(s.id || '').toLowerCase().includes(q)
+          );
+        });
+
+      if (filtered.length === 0) {
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      filtered.forEach(({ s, idx }) => {
+        const photos = Array.isArray(s.fotos) ? s.fotos : [];
+        const colorNameOnly = getColorNameOnly(s.esmalteColor);
 
         const tr = document.createElement('tr');
         tr.className = 'hover:bg-abBg';
         tr.innerHTML = `
-          <td class="p-2 border-r border-black/20 text-center">
-            <span class="w-5 h-5 border border-black inline-block align-middle" style="background-color:${escapeHtml(item.hex)}"></span>
-          </td>
-          <td class="p-2 border-r border-black/20 whitespace-nowrap font-medium">${escapeHtml(item.ref)}</td>
-          <td class="p-2 border-r border-black/20">${escapeHtml(item.color)}</td>
-          <td class="p-2 border-r border-black/20 uppercase">${escapeHtml(item.tipo)}</td>
-          <td class="p-2 border-r border-black/20 text-right font-medium ${isLow ? 'text-abAccent' : ''}">${formatNum(stockG)} g</td>
-          <td class="p-2 border-r border-black/20 text-right">${stockL.toFixed(2)} L</td>
-          <td class="p-2 border-r border-black/20 text-center">
-            <span class="inline-block px-1.5 py-0.5 text-[10px] uppercase border border-black ${isLow ? 'bg-abAccent text-black font-medium' : 'bg-abPanel text-black'}">
-              ${isLow ? 'ALERTA < 1000G' : 'OK'}
+          <td class="p-2 border-r border-black/20 whitespace-nowrap">${escapeHtml(s.fecha || '-')}</td>
+          <td class="p-2 border-r border-black/20 font-bold uppercase whitespace-nowrap">${escapeHtml(s.proyecto || '-')}</td>
+          <td class="p-2 border-r border-black/20 text-center">${escapeHtml(s.presionGeneral || '-')}</td>
+          <td class="p-2 border-r border-black/20 text-center">${escapeHtml(s.bomba || '-')}</td>
+          <td class="p-2 border-r border-black/20 text-center">${escapeHtml(s.pistola || '-')}</td>
+          <td class="p-2 border-r border-black/20 text-center">${escapeHtml(s.capas || '-')}</td>
+          <td class="p-2 border-r border-black/20 text-center">${escapeHtml(s.caudalAguja || '-')}</td>
+          <td class="p-2 border-r border-black/20 whitespace-nowrap">
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-3 h-3 border border-black inline-block shrink-0" style="background-color:${escapeHtml(s.esmalteHex || '#FFFFFF')}"></span>
+              <span>${escapeHtml(colorNameOnly)}</span>
             </span>
           </td>
-          <td class="p-2 text-center">
-            <div class="flex items-center justify-center gap-1">
-              <button type="button" onclick='openEntradaModal(${refArg})' class="ab-btn-accent px-2 py-1 text-[10px] uppercase">+ ENTRADA</button>
-              <button type="button" onclick='openAjusteModal(${refArg})' class="ab-btn px-2 py-1 text-[10px] uppercase">PESAR</button>
+          <td class="p-2 border-r border-black/20 text-center">
+            <button type="button" onclick="triggerPhotoForSession(${idx})" class="ab-btn px-1.5 py-0.5 text-[9px] uppercase">${photos.length}</button>
+          </td>
+          <td class="p-2 border-r border-black/20 text-center">
+            <button type="button" onclick="toggleFavoriteByIndex(${idx})" class="ab-btn px-1.5 py-0.5 text-[10px] ${s.favorito ? 'ab-btn-active' : ''}">★</button>
+          </td>
+          <td class="p-2 border-r border-black/20 text-center">
+            <button type="button" onclick="createProfileFromSession(${idx})" class="ab-btn px-1.5 py-0.5 text-[9px] uppercase">+P</button>
+          </td>
+          <td class="p-2 text-center whitespace-nowrap">
+            <div class="inline-flex items-center gap-1.5">
+              <button type="button" onclick="openFiche(${idx})" class="ab-btn-accent px-2 py-0.5 text-[9px] font-bold uppercase">VER</button>
+              <button type="button" onclick="deleteSession(${idx})" class="ab-btn px-1.5 py-0.5 text-[9px] font-bold uppercase">×</button>
             </div>
           </td>
         `;
@@ -1449,682 +1197,365 @@
         const card = document.createElement('div');
         card.className = 'bg-white border border-black p-2.5 space-y-2';
         card.innerHTML = `
-          <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2 min-w-0">
-              <span class="w-6 h-6 border border-black shrink-0" style="background-color:${escapeHtml(item.hex)}"></span>
-              <div class="min-w-0">
-                <div class="text-[11px] font-bold uppercase truncate">${escapeHtml(item.ref)}</div>
-                <div class="text-[10px] text-black/80 truncate">${escapeHtml(item.color)} · ${escapeHtml(item.tipo)}</div>
-              </div>
+          <div class="flex items-start justify-between gap-2 border-b border-black/15 pb-1.5">
+            <div class="min-w-0">
+              <div class="text-[11px] font-bold uppercase truncate">${s.favorito ? '★ ' : ''}${escapeHtml(s.proyecto || '-')}</div>
+              <div class="text-[9px] text-black/70 uppercase truncate">${escapeHtml(s.fecha || '-')} · ${escapeHtml(colorNameOnly)} · COMP:${escapeHtml(s.presionGeneral || '-')} · BOMBA:${escapeHtml(s.reguladorPresion || '-')} · CAPAS:${escapeHtml(s.capas || '-')}</div>
             </div>
-            <span class="shrink-0 px-1.5 py-0.5 text-[9px] uppercase border border-black ${isLow ? 'bg-abAccent text-black font-bold' : 'bg-abPanel text-black'}">
-              ${isLow ? 'ALERTA' : 'OK'}
-            </span>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" onclick="toggleFavoriteByIndex(${idx})" class="ab-btn px-2 py-1 text-[10px] ${s.favorito ? 'ab-btn-active' : ''}">★</button>
+              <button type="button" onclick="createProfileFromSession(${idx})" class="ab-btn px-2 py-1 text-[9px]">+P</button>
+            </div>
           </div>
-          <div class="flex items-center justify-between bg-abBg border border-black px-2 py-1.5 text-[11px]">
-            <span class="font-bold ${isLow ? 'text-abAccent' : ''}">${formatNum(stockG)} g</span>
-            <span class="text-black/70">${stockL.toFixed(2)} L</span>
-          </div>
-          <div class="grid grid-cols-2 gap-1.5">
-            <button type="button" onclick='openEntradaModal(${refArg})' class="ab-btn-accent py-2 text-[10px] uppercase font-bold">+ ENTRADA</button>
-            <button type="button" onclick='openAjusteModal(${refArg})' class="ab-btn py-2 text-[10px] uppercase">PESAR</button>
+          <div class="grid grid-cols-4 gap-1">
+            <button type="button" onclick="triggerCameraForSession(${idx})" class="ab-btn py-1.5 text-[9px] uppercase">CAM</button>
+            <button type="button" onclick="triggerPhotoForSession(${idx})" class="ab-btn py-1.5 text-[9px] uppercase">FOTO (${photos.length})</button>
+            <button type="button" onclick="openFiche(${idx})" class="ab-btn-accent py-1.5 text-[9px] font-bold uppercase">VER</button>
+            <button type="button" onclick="deleteSession(${idx})" class="ab-btn py-1.5 text-[9px] font-bold uppercase">×</button>
           </div>
         `;
-        mobileList.appendChild(card);
+        mobile.appendChild(card);
       });
     }
 
-    // ==================== TAB 3: FACTURAS ====================
-    function populateFacturasMonthOptions() {
-      const select = document.getElementById('facturasMonthFilter');
-      const prevValue = select.value;
-      const monthsSet = new Set();
-      state.entradas.forEach(e => {
-        if (e.fechaISO && e.fechaISO.length >= 7) {
-          monthsSet.add(e.fechaISO.slice(0, 7));
-        }
-      });
-      const sortedMonths = Array.from(monthsSet).sort((a, b) => b.localeCompare(a));
-
-      select.innerHTML = `<option value="TODOS">TODOS LOS MESES</option>`;
-      sortedMonths.forEach(ym => {
+    // ==================== FICHA (02) ====================
+    function renderFicheSelect() {
+      const sel = document.getElementById('ficheSelect');
+      if (!sel) return;
+      sel.innerHTML = '';
+      state.sessions.forEach((s, idx) => {
         const opt = document.createElement('option');
-        opt.value = ym;
-        opt.textContent = formatMonthLabel(ym);
-        select.appendChild(opt);
+        opt.value = String(idx);
+        opt.textContent = `${s.id || `SES-${idx + 1}`} — ${s.proyecto || 'SIN PROYECTO'} (${s.fecha || ''})`;
+        sel.appendChild(opt);
       });
-
-      if (prevValue && (prevValue === 'TODOS' || sortedMonths.includes(prevValue))) {
-        select.value = prevValue;
-      } else {
-        select.value = 'TODOS';
+      if (state.currentFicheIndex >= state.sessions.length) {
+        state.currentFicheIndex = Math.max(0, state.sessions.length - 1);
       }
+      if (state.sessions.length > 0) sel.value = String(state.currentFicheIndex);
     }
 
-    function getFilteredFacturas() {
-      const monthFilter = document.getElementById('facturasMonthFilter').value || 'TODOS';
-      const q = (document.getElementById('facturasSearchInput').value || '').trim().toLowerCase();
-
-      return state.entradas
-        .filter(e => {
-          if (monthFilter !== 'TODOS' && !String(e.fechaISO || '').startsWith(monthFilter)) return false;
-          if (!q) return true;
-          return (
-            String(e.ref || '').toLowerCase().includes(q) ||
-            String(e.color || '').toLowerCase().includes(q) ||
-            String(e.proveedor || '').toLowerCase().includes(q) ||
-            String(e.notas || '').toLowerCase().includes(q)
-          );
-        })
-        .sort((a, b) => String(b.fechaISO || '').localeCompare(String(a.fechaISO || '')));
+    function onFicheSelectChange() {
+      const sel = document.getElementById('ficheSelect');
+      state.currentFicheIndex = Number(sel.value) || 0;
+      renderFiche();
     }
 
-    function renderFacturas() {
-      const tbody = document.getElementById('facturasTableBody');
-      const mobileList = document.getElementById('facturasMobileList');
-      const empty = document.getElementById('emptyFacturasState');
-      const list = getFilteredFacturas();
+    function moveFiche(delta) {
+      if (!state.sessions.length) return;
+      const next = state.currentFicheIndex + delta;
+      if (next < 0 || next >= state.sessions.length) return;
+      state.currentFicheIndex = next;
+      renderFicheSelect();
+      renderFiche();
+    }
 
-      const totalCount = list.length;
-      const totalLitros = list.reduce((acc, e) => acc + (Number(e.cantidadL) || 0), 0);
-      const totalEur = list.reduce((acc, e) => acc + (Number(e.precioTotal) || 0), 0);
+    function toggleFavoriteCurrentFiche() {
+      toggleFavoriteByIndex(state.currentFicheIndex);
+    }
 
-      document.getElementById('factSummaryCount').textContent = totalCount;
-      document.getElementById('factSummaryLitros').textContent = `${totalLitros.toFixed(2)} L`;
-      document.getElementById('factSummaryTotal').textContent = `${totalEur.toFixed(2)} €`;
+    function loadCurrentFicheToSession() {
+      const s = state.sessions[state.currentFicheIndex];
+      if (!s) return;
+      applyDataToForm(s, false);
+      switchView('session');
+      showStatus(`OK: FICHA ${s.id} CARGADA EN 01 SESIÓN.`, 'ok');
+    }
 
-      tbody.innerHTML = '';
-      mobileList.innerHTML = '';
-      if (list.length === 0) {
+    function copyCurrentFiche() {
+      const s = state.sessions[state.currentFicheIndex];
+      if (!s) return;
+      const text = [
+        `${s.id} — ${s.proyecto} (${s.fecha})`,
+        `OP: ${s.operador} | ARCHIVO: ${s.programa || '-'} | HORNO: ${s.programaHorno || '-'}`,
+        `COMP: ${s.presionGeneral || '-'} bar | PIST: ${s.pistola} | BOQ: ${s.boquilla || '-'} | AGUJA: ${s.caudalAguja || '-'} | PALMITO: ${s.palmito || '-'}`,
+        `BOMBA: ${s.bomba} | REG: ${s.reguladorPresion || '-'} | LLAVE: ${s.llavePaso} | RET: ${s.retorno}`,
+        `Z: ${s.alturaZ || '-'} | F: ${s.velocidadF || '-'} | SP: ${s.spacing || '-'}`,
+        `COLOR: ${s.esmalteColor || '-'} | CAPAS: ${s.capas || '-'} | VISC: ${s.viscosidad || '-'}`,
+        `NOTAS: ${s.notas || '-'}`
+      ].join('\n');
+
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showStatus('OK: FICHA COPIADA.', 'ok'); }
+      catch { showStatus('ERR: NO SE PUDO COPIAR.', 'error'); }
+      document.body.removeChild(ta);
+    }
+
+    function renderFiche() {
+      const card = document.getElementById('ficheCard');
+      const empty = document.getElementById('ficheEmpty');
+      if (!card || !empty) return;
+
+      const s = state.sessions[state.currentFicheIndex];
+      if (!s) {
+        card.classList.add('hidden');
         empty.classList.remove('hidden');
         return;
       }
+      card.classList.remove('hidden');
       empty.classList.add('hidden');
 
-      list.forEach(e => {
-        const l = Number(e.cantidadL) || 0;
-        const p = Number(e.precioTotal) || 0;
-        const eurPerL = l > 0 ? (p / l).toFixed(2) : '0.00';
-        const uidArg = JSON.stringify(e.uid);
+      document.getElementById('fId').textContent = s.id || 'SES-000';
+      document.getElementById('fProyecto').textContent = s.proyecto || '—';
+      document.getElementById('fFecha').textContent = s.fecha || '—';
+      document.getElementById('fOperador').textContent = s.operador || '—';
+      document.getElementById('fPrograma').textContent = s.programa || '—';
+      document.getElementById('fHorno').textContent = s.programaHorno || '—';
+      document.getElementById('fFavBadge').classList.toggle('hidden', !s.favorito);
 
-        const tr = document.createElement('tr');
-        tr.className = 'hover:bg-abBg';
-        tr.innerHTML = `
-          <td class="p-2 border-r border-black/20 whitespace-nowrap">${escapeHtml(formatISOToES(e.fechaISO))}</td>
-          <td class="p-2 border-r border-black/20 whitespace-nowrap font-medium">${escapeHtml(e.ref)}</td>
-          <td class="p-2 border-r border-black/20 whitespace-nowrap">
-            <span class="inline-flex items-center gap-1.5">
-              <span class="w-3.5 h-3.5 border border-black inline-block shrink-0" style="background-color:${escapeHtml(e.hex || '#D4D4D4')}"></span>
-              <span>${escapeHtml(e.color)}</span>
-            </span>
-          </td>
-          <td class="p-2 border-r border-black/20 whitespace-nowrap">${escapeHtml(e.proveedor || '-')}</td>
-          <td class="p-2 border-r border-black/20 uppercase">${escapeHtml(e.formato || 'Liquido')}</td>
-          <td class="p-2 border-r border-black/20 text-right whitespace-nowrap">${formatNum(e.cantidadG)}g / ${l.toFixed(2)}L</td>
-          <td class="p-2 border-r border-black/20 text-right whitespace-nowrap">${eurPerL} €</td>
-          <td class="p-2 border-r border-black/20 text-right whitespace-nowrap font-bold">${p.toFixed(2)} €</td>
-          <td class="p-2 border-r border-black/20">${escapeHtml(e.notas || '-')}</td>
-          <td class="p-2 text-center">
-            <button type="button" onclick='deleteEntrada(${uidArg})' class="ab-btn-accent px-1.5 py-0.5 text-[10px]">×</button>
-          </td>
-        `;
-        tbody.appendChild(tr);
+      const favBtn = document.getElementById('ficheFavBtn');
+      if (favBtn) favBtn.classList.toggle('ab-btn-active', Boolean(s.favorito));
 
-        const card = document.createElement('div');
-        card.className = 'bg-white border border-black p-2.5 space-y-1.5';
-        card.innerHTML = `
-          <div class="flex items-start justify-between gap-2">
-            <div class="flex items-center gap-2 min-w-0">
-              <span class="w-5 h-5 border border-black shrink-0" style="background-color:${escapeHtml(e.hex || '#D4D4D4')}"></span>
-              <div class="min-w-0">
-                <div class="text-[11px] font-bold uppercase truncate">${escapeHtml(e.ref)} · ${escapeHtml(e.color)}</div>
-                <div class="text-[9px] text-black/70 uppercase">${escapeHtml(formatISOToES(e.fechaISO))} · ${escapeHtml(e.proveedor || '-')} · ${escapeHtml(e.formato || 'Liquido')}</div>
-              </div>
-            </div>
-            <button type="button" onclick='deleteEntrada(${uidArg})' class="ab-btn-accent px-2 py-0.5 text-[10px] shrink-0">×</button>
-          </div>
-          <div class="grid grid-cols-3 gap-1 bg-abBg border border-black p-1.5 text-[10px]">
-            <div>
-              <div class="text-[8px] text-black/60 uppercase">CANTIDAD</div>
-              <div class="font-medium">${formatNum(e.cantidadG)}g / ${l.toFixed(2)}L</div>
-            </div>
-            <div>
-              <div class="text-[8px] text-black/60 uppercase">€/L S/IVA</div>
-              <div class="font-medium">${eurPerL} €</div>
-            </div>
-            <div class="text-right">
-              <div class="text-[8px] text-black/60 uppercase">TOTAL S/IVA</div>
-              <div class="font-bold text-abAccent">${p.toFixed(2)} €</div>
-            </div>
-          </div>
-          ${(e.notas || '').trim() ? `<div class="text-[10px] text-black/80 uppercase">NOTA: ${escapeHtml(e.notas)}</div>` : ''}
-        `;
-        mobileList.appendChild(card);
-      });
-    }
+      document.getElementById('fPresionGeneral').textContent = s.presionGeneral ? `${s.presionGeneral} bar` : '—';
+      document.getElementById('fPistola').textContent = s.pistola || '—';
+      document.getElementById('fBoquilla').textContent = s.boquilla ? `${s.boquilla} mm` : '—';
+      document.getElementById('fCaudalAguja').textContent = s.caudalAguja || '—';
+      document.getElementById('fPalmito').textContent = s.palmito || '—';
 
-    function deleteEntrada(uid) {
-      const idx = state.entradas.findIndex(e => e.uid === uid);
-      if (idx >= 0) {
-        state.entradas.splice(idx, 1);
-        saveJSON(STORAGE_KEYS.entradas, state.entradas);
-        populateFacturasMonthOptions();
-        renderFacturas();
-        renderStock();
-        showStatus('OK: FACTURA / ENTRADA ELIMINADA.', 'info');
-      }
-    }
+      document.getElementById('fBomba').textContent = s.bomba || '—';
+      document.getElementById('fReguladorPresion').textContent = s.reguladorPresion ? `${s.reguladorPresion} bar` : '—';
+      document.getElementById('fLlavePaso').textContent = s.llavePaso || '—';
+      document.getElementById('fRetorno').textContent = s.retorno || '—';
 
-    function exportFacturasCSV() {
-      const list = getFilteredFacturas();
-      if (list.length === 0) return showStatus('ERR: NO HAY FACTURAS PARA EXPORTAR.', 'error');
-      const headers = ['Fecha', 'Ref / Id', 'Color', 'Proveedor', 'Formato', 'Cantidad G', 'Cantidad L', 'EUR/L (sin IVA)', 'Precio Total EUR (sin IVA)', 'Notas'];
-      const rows = list.map(e => {
-        const l = Number(e.cantidadL) || 0;
-        const p = Number(e.precioTotal) || 0;
-        const eurPerL = l > 0 ? (p / l).toFixed(2) : '0.00';
-        return [
-          formatISOToES(e.fechaISO),
-          e.ref,
-          e.color,
-          e.proveedor || '',
-          e.formato || 'Liquido',
-          e.cantidadG,
-          String(l.toFixed(2)).replace('.', ','),
-          String(eurPerL).replace('.', ','),
-          String(p.toFixed(2)).replace('.', ','),
-          e.notas || ''
-        ];
-      });
-      downloadCSV(`LAEL_Facturas_${getCurrentYearMonth()}.csv`, headers, rows);
-      showStatus('OK: CSV DE FACTURAS EXPORTADO.', 'ok');
-    }
+      document.getElementById('fAlturaZ').textContent = s.alturaZ || '—';
+      document.getElementById('fVelocidadF').textContent = s.velocidadF || '—';
+      document.getElementById('fSpacing').textContent = s.spacing || '—';
+      document.getElementById('fPreDelayIni').textContent = s.preDelayIni || '0';
+      document.getElementById('fPostDelayIni').textContent = s.postDelayIni || '0';
+      document.getElementById('fPreDelayFin').textContent = s.preDelayFin || '0';
+      document.getElementById('fPostDelayFin').textContent = s.postDelayFin || '0';
 
-    // ==================== MODAL: ENTRADA / COMPRA ====================
-    function toggleNewColorInEntrada(forceState) {
-      const next = typeof forceState === 'boolean' ? forceState : !state.creatingNewColorInEntrada;
-      state.creatingNewColorInEntrada = next;
-      const fields = document.getElementById('entradaNewColorFields');
-      const select = document.getElementById('entradaColorSelect');
-      const btn = document.getElementById('toggleNewColorInEntradaBtn');
-      fields.classList.toggle('hidden', !next);
-      select.classList.toggle('hidden', next);
-      btn.classList.toggle('ab-btn-active', next);
-      btn.textContent = next ? 'USAR EXISTENTE' : '+ NUEVO COLOR';
-    }
+      document.getElementById('fColorSwatch').style.backgroundColor = s.esmalteHex || '#FFFFFF';
+      document.getElementById('fColor').textContent = s.esmalteColor || '—';
+      document.getElementById('fCapas').textContent = s.capas || '—';
+      document.getElementById('fViscosidad').textContent = s.viscosidad || '—';
+      document.getElementById('fNotas').textContent = s.notas || '—';
 
-    function syncEntradaHexFromPicker() {
-      document.getElementById('entradaNewHex').value = document.getElementById('entradaNewPicker').value.toUpperCase();
-    }
-
-    function syncEntradaPickerFromHex() {
-      const v = document.getElementById('entradaNewHex').value.trim();
-      if (/^#[0-9A-Fa-f]{6}$/.test(v)) document.getElementById('entradaNewPicker').value = v;
-    }
-
-    function openEntradaModal(ref) {
-      const selectWrap = document.getElementById('entradaColorSelectWrap');
-      const selectEl = document.getElementById('entradaColorSelect');
-      state.creatingNewColorInEntrada = false;
-
-      if (ref) {
-        const g = state.glazes.find(x => x.ref === ref);
-        if (!g) return;
-        state.activeEntradaRef = ref;
-        selectWrap.classList.add('hidden');
-        document.getElementById('entradaModalTitle').textContent = `+ ENTRADA // ${g.ref} (${g.color})`;
-        document.getElementById('entradaProveedor').value = g.provedor || '';
+      const grid = document.getElementById('fPhotosGrid');
+      const photosEmpty = document.getElementById('fPhotosEmpty');
+      grid.innerHTML = '';
+      const photos = Array.isArray(s.fotos) ? s.fotos : [];
+      if (!photos.length) {
+        photosEmpty.classList.remove('hidden');
       } else {
-        state.activeEntradaRef = null;
-        selectWrap.classList.remove('hidden');
-        toggleNewColorInEntrada(false);
-        selectEl.innerHTML = '';
-        state.glazes.forEach(g => {
-          const opt = document.createElement('option');
-          opt.value = g.ref;
-          opt.textContent = `${g.ref} — ${g.color} [${g.tipo}]`;
-          selectEl.appendChild(opt);
+        photosEmpty.classList.add('hidden');
+        photos.forEach((ph, pIdx) => {
+          const box = document.createElement('div');
+          box.className = 'border border-black bg-white p-1 space-y-1';
+          box.innerHTML = `
+            <img src="${escapeHtml(ph.dataUrl)}" alt="${escapeHtml(ph.name)}" class="w-full h-28 object-cover border border-black/20">
+            <div class="flex items-center justify-between gap-1 text-[9px] uppercase">
+              <span class="truncate">${escapeHtml(ph.name || 'FOTO')}</span>
+              <button type="button" onclick="deletePhotoFromSession(${state.currentFicheIndex}, ${pIdx})" class="ab-btn px-1.5 py-0.5">×</button>
+            </div>
+          `;
+          grid.appendChild(box);
         });
-        document.getElementById('entradaModalTitle').textContent = '+ NUEVA COMPRA / FACTURA';
-        document.getElementById('entradaProveedor').value = state.glazes[0]?.provedor || '';
       }
-
-      document.getElementById('entradaNewRef').value = '';
-      document.getElementById('entradaNewName').value = '';
-      document.getElementById('entradaNewTipo').value = 'FONDO';
-      document.getElementById('entradaNewPicker').value = '#F54927';
-      document.getElementById('entradaNewHex').value = '#F54927';
-      document.getElementById('entradaNewNotas').value = '';
-      document.getElementById('entradaFecha').value = new Date().toISOString().slice(0, 10);
-      document.getElementById('entradaG').value = '';
-      document.getElementById('entradaL').value = '';
-      document.getElementById('entradaFormato').value = 'Liquido';
-      document.getElementById('entradaPrecio').value = '';
-      document.getElementById('entradaNotas').value = '';
-      document.getElementById('entradaModal').classList.remove('hidden');
     }
 
-    function closeEntradaModal() {
-      document.getElementById('entradaModal').classList.add('hidden');
+    function openFiche(idx) {
+      state.currentFicheIndex = idx;
+      switchView('fiche');
     }
 
-    function convertEntradaFromG() {
-      const v = parseFloat(document.getElementById('entradaG').value);
-      document.getElementById('entradaL').value = isNaN(v) ? '' : (v / DENSITY_G_PER_L).toFixed(2);
-    }
-
-    function convertEntradaFromL() {
-      const v = parseFloat(document.getElementById('entradaL').value);
-      document.getElementById('entradaG').value = isNaN(v) ? '' : Math.round(v * DENSITY_G_PER_L);
-    }
-
-    async function saveEntrada() {
-      const gVal = parseFloat(document.getElementById('entradaG').value) || 0;
-      const lVal = parseFloat(document.getElementById('entradaL').value) || 0;
-      if (gVal <= 0 && lVal <= 0) return showStatus('ERR: INTRODUCE UNA CANTIDAD VÁLIDA.', 'error');
-
-      const fechaISO = document.getElementById('entradaFecha').value || new Date().toISOString().slice(0, 10);
-      const cantidadG = gVal > 0 ? +gVal.toFixed(2) : +(lVal * DENSITY_G_PER_L).toFixed(2);
-      const cantidadL = lVal > 0 ? +lVal.toFixed(2) : +(cantidadG / DENSITY_G_PER_L).toFixed(2);
-      const proveedor = document.getElementById('entradaProveedor').value.trim();
-      const formato = document.getElementById('entradaFormato').value;
-      const precioTotal = parseFloat(document.getElementById('entradaPrecio').value) || 0;
-      const notas = document.getElementById('entradaNotas').value.trim();
-
-      let glaze = null;
-      let isNewColor = false;
-
-      if (!state.activeEntradaRef && state.creatingNewColorInEntrada) {
-        const newRef = document.getElementById('entradaNewRef').value.trim();
-        const newName = document.getElementById('entradaNewName').value.trim();
-        const newTipo = document.getElementById('entradaNewTipo').value;
-        const newHex = normalizeHex(document.getElementById('entradaNewHex').value);
-        const newNotas = document.getElementById('entradaNewNotas').value.trim();
-
-        if (!newRef || !newName) {
-          return showStatus('ERR: REF / ID Y NOMBRE DEL COLOR SON OBLIGATORIOS.', 'error');
+    function deleteSession(idx) {
+      const s = state.sessions[idx];
+      if (!s) return;
+      openConfirmDeleteModal(
+        'ELIMINAR SESIÓN',
+        `¿SEGURO QUE QUIERES ELIMINAR ${s.id} — ${s.proyecto || 'SIN NOMBRE'}?`,
+        () => {
+          state.sessions.splice(idx, 1);
+          saveSessionsLocal();
+          renderHistorial();
+          renderFicheSelect();
+          renderFiche();
+          showStatus('OK: SESIÓN ELIMINADA.', 'info');
         }
-
-        const existingIdx = state.glazes.findIndex(x => x.ref.toUpperCase() === newRef.toUpperCase());
-        if (existingIdx >= 0) {
-          glaze = state.glazes[existingIdx];
-          glaze.color = newName;
-          glaze.tipo = newTipo;
-          glaze.hex = newHex;
-          if (proveedor) glaze.provedor = proveedor;
-          if (newNotas) glaze.notas = newNotas;
-          glaze.stockReal = +(Number(glaze.stockReal) + cantidadG).toFixed(2);
-        } else {
-          glaze = {
-            ref: newRef,
-            color: newName,
-            provedor: proveedor,
-            tipo: newTipo,
-            hex: newHex,
-            stockReal: cantidadG,
-            stockMin: 1000,
-            notas: newNotas
-          };
-          state.glazes.push(glaze);
-        }
-        isNewColor = true;
-        saveJSON(STORAGE_KEYS.glazes, state.glazes);
-      } else {
-        const targetRef = state.activeEntradaRef || document.getElementById('entradaColorSelect').value;
-        glaze = state.glazes.find(x => x.ref === targetRef);
-        if (!glaze) return showStatus('ERR: SELECCIONA UN ESMALTE.', 'error');
-        glaze.stockReal = +(Number(glaze.stockReal) + cantidadG).toFixed(2);
-        saveJSON(STORAGE_KEYS.glazes, state.glazes);
-      }
-
-      const entry = {
-        uid: Date.now().toString(),
-        fechaISO,
-        ref: glaze.ref,
-        color: glaze.color,
-        hex: glaze.hex,
-        proveedor,
-        formato,
-        cantidadG,
-        cantidadL,
-        precioTotal: +precioTotal.toFixed(2),
-        notas,
-        sync: 'LOCAL'
-      };
-      state.entradas.unshift(entry);
-      saveJSON(STORAGE_KEYS.entradas, state.entradas);
-      closeEntradaModal();
-
-      if (state.scriptUrl) {
-        if (isNewColor) {
-          await postToSheets({
-            action: 'color',
-            ref: glaze.ref,
-            color: glaze.color,
-            provedor: glaze.provedor || '',
-            tipo: glaze.tipo,
-            hex: glaze.hex,
-            notas: glaze.notas || ''
-          });
-        }
-        const ok = await postToSheets({
-          action: 'entrada',
-          fechaISO: entry.fechaISO,
-          ref: entry.ref,
-          color: entry.color,
-          provedor: entry.proveedor,
-          formato: entry.formato,
-          cantidadG: entry.cantidadG,
-          cantidadL: entry.cantidadL,
-          precioTotal: entry.precioTotal,
-          notas: entry.notas
-        });
-        entry.sync = ok ? 'SHEETS' : 'ERR';
-        saveJSON(STORAGE_KEYS.entradas, state.entradas);
-      }
-
-      populateFacturasMonthOptions();
-      renderFacturas();
-      renderStock();
-      renderColoresManager();
-      renderRegistroEnamels();
-      showStatus(
-        isNewColor
-          ? `OK: COLOR CREADO Y COMPRA SUMADA (${glaze.ref} // +${formatNum(cantidadG)}G // ${precioTotal.toFixed(2)} € SIN IVA)`
-          : `OK: COMPRA SUMADA (${glaze.ref} // +${formatNum(cantidadG)}G // ${precioTotal.toFixed(2)} € SIN IVA)`,
-        'ok'
       );
     }
 
-    // ==================== MODAL: PESAR / AJUSTAR ====================
-    function openAjusteModal(ref) {
-      const g = state.glazes.find(x => x.ref === ref);
-      if (!g) return;
-      state.activeAjusteRef = ref;
-      document.getElementById('ajusteModalTitle').textContent = `PESAR // ${g.ref} (${g.color})`;
-      document.getElementById('ajusteStockActual').textContent = `${formatNum(g.stockReal)} g`;
-      document.getElementById('ajustePesoReal').value = g.stockReal;
-      updateAjustePreview();
-      document.getElementById('ajusteModal').classList.remove('hidden');
-    }
-
-    function closeAjusteModal() {
-      document.getElementById('ajusteModal').classList.add('hidden');
-    }
-
-    function updateAjustePreview() {
-      const g = state.glazes.find(x => x.ref === state.activeAjusteRef);
-      if (!g) return;
-      const real = parseFloat(document.getElementById('ajustePesoReal').value);
-      const diffEl = document.getElementById('ajusteDiff');
-      if (isNaN(real)) {
-        diffEl.textContent = '—';
-        return;
-      }
-      const diff = real - Number(g.stockReal);
-      diffEl.textContent = `${diff >= 0 ? '+' : ''}${formatNum(diff)} g`;
-      diffEl.className = `font-bold ${diff !== 0 ? 'text-abAccent' : ''}`;
-    }
-
-    async function saveAjuste() {
-      const pesoRealG = parseFloat(document.getElementById('ajustePesoReal').value);
-      if (isNaN(pesoRealG) || pesoRealG < 0) return showStatus('ERR: PESO REAL INVÁLIDO.', 'error');
-      const g = state.glazes.find(x => x.ref === state.activeAjusteRef);
-      if (!g) return;
-
-      g.stockReal = +pesoRealG.toFixed(2);
-      saveJSON(STORAGE_KEYS.glazes, state.glazes);
-      closeAjusteModal();
-
-      if (state.scriptUrl) {
-        await postToSheets({ action: 'ajuste', ref: g.ref, pesoRealG: g.stockReal });
-      }
-
-      renderStock();
-      renderRegistroEnamels();
-      showStatus(`OK: STOCK AJUSTADO (${g.ref} = ${formatNum(g.stockReal)}G)`, 'ok');
-    }
-
-    // ==================== TAB 4: COLORES ====================
-    function syncHexFromPicker() {
-      document.getElementById('colorHexInput').value = document.getElementById('colorPickerInput').value.toUpperCase();
-    }
-
-    function syncPickerFromHex() {
-      const v = document.getElementById('colorHexInput').value.trim();
-      if (/^#[0-9A-Fa-f]{6}$/.test(v)) document.getElementById('colorPickerInput').value = v;
-    }
-
-    function normalizeHex(hex) {
-      const s = String(hex || '').trim();
-      return /^#[0-9A-Fa-f]{6}$/.test(s) ? s.toUpperCase() : '#D4D4D4';
-    }
-
-    function renderColoresManager() {
-      const tbody = document.getElementById('coloresTableBody');
-      const mobileList = document.getElementById('coloresMobileList');
-      const q = (document.getElementById('colorSearchInput').value || '').trim().toLowerCase();
-      document.getElementById('colorsCount').textContent = state.glazes.length;
-      tbody.innerHTML = '';
-      mobileList.innerHTML = '';
-
-      state.glazes.forEach(item => {
-        if (q && !item.ref.toLowerCase().includes(q) && !item.color.toLowerCase().includes(q) && !String(item.notas || '').toLowerCase().includes(q)) return;
-        const refArg = JSON.stringify(item.ref);
-
-        const tr = document.createElement('tr');
-        tr.className = 'hover:bg-abBg';
-        tr.innerHTML = `
-          <td class="p-2 border-r border-black/20 text-center">
-            <span class="w-5 h-5 border border-black inline-block align-middle" style="background-color:${escapeHtml(item.hex)}"></span>
-          </td>
-          <td class="p-2 border-r border-black/20 font-medium whitespace-nowrap">${escapeHtml(item.ref)}</td>
-          <td class="p-2 border-r border-black/20 whitespace-nowrap">${escapeHtml(item.color)}</td>
-          <td class="p-2 border-r border-black/20 whitespace-nowrap">${escapeHtml(item.provedor || '-')}</td>
-          <td class="p-2 border-r border-black/20 uppercase">${escapeHtml(item.tipo)}</td>
-          <td class="p-2 border-r border-black/20 text-[10px] text-black/80 max-w-xs">${escapeHtml(item.notas || '—')}</td>
-          <td class="p-2 text-center">
-            <button type="button" onclick='startEditColor(${refArg})' class="ab-btn px-2 py-1 text-[10px] uppercase">EDITAR</button>
-          </td>
-        `;
-        tbody.appendChild(tr);
-
-        const card = document.createElement('div');
-        card.className = 'bg-white border border-black p-2.5 space-y-1.5';
-        card.innerHTML = `
-          <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2 min-w-0">
-              <span class="w-6 h-6 border border-black shrink-0" style="background-color:${escapeHtml(item.hex)}"></span>
-              <div class="min-w-0">
-                <div class="text-[11px] font-bold uppercase truncate">${escapeHtml(item.ref)}</div>
-                <div class="text-[10px] text-black/80 truncate">${escapeHtml(item.color)} · ${escapeHtml(item.tipo)} · ${escapeHtml(item.provedor || '-')}</div>
-              </div>
-            </div>
-            <button type="button" onclick='startEditColor(${refArg})' class="ab-btn px-2.5 py-1.5 text-[10px] uppercase shrink-0">EDITAR</button>
-          </div>
-          ${(item.notas || '').trim() ? `<div class="bg-abBg border border-black px-2 py-1 text-[10px] text-black/80">NOTA: ${escapeHtml(item.notas)}</div>` : ''}
-        `;
-        mobileList.appendChild(card);
-      });
-    }
-
-    function startEditColor(ref) {
-      const g = state.glazes.find(x => x.ref === ref);
-      if (!g) return;
-      state.editingColorRef = g.ref;
-      document.getElementById('colorFormTitle').textContent = `EDITANDO // ${g.ref}`;
-      document.getElementById('cancelColorEditBtn').classList.remove('hidden');
-      document.getElementById('colorRefInput').value = g.ref;
-      document.getElementById('colorNameInput').value = g.color;
-      document.getElementById('colorProveedorInput').value = g.provedor || '';
-      document.getElementById('colorTipoInput').value = g.tipo.toUpperCase() === 'LINEA' ? 'LINEA' : 'FONDO';
-      const h = normalizeHex(g.hex);
-      document.getElementById('colorPickerInput').value = h;
-      document.getElementById('colorHexInput').value = h;
-      document.getElementById('colorNotasInput').value = g.notas || '';
-      document.getElementById('colorFormPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-
-    function resetColorForm() {
-      state.editingColorRef = null;
-      document.getElementById('colorFormTitle').textContent = '+ NUEVO COLOR';
-      document.getElementById('cancelColorEditBtn').classList.add('hidden');
-      document.getElementById('colorRefInput').value = '';
-      document.getElementById('colorNameInput').value = '';
-      document.getElementById('colorProveedorInput').value = '';
-      document.getElementById('colorTipoInput').value = 'FONDO';
-      document.getElementById('colorPickerInput').value = '#F54927';
-      document.getElementById('colorHexInput').value = '#F54927';
-      document.getElementById('colorNotasInput').value = '';
-    }
-
-    async function saveColorForm() {
-      const ref = document.getElementById('colorRefInput').value.trim();
-      const color = document.getElementById('colorNameInput').value.trim();
-      const provedor = document.getElementById('colorProveedorInput').value.trim();
-      const tipo = document.getElementById('colorTipoInput').value;
-      const hex = normalizeHex(document.getElementById('colorHexInput').value);
-      const notas = document.getElementById('colorNotasInput').value.trim();
-
-      if (!ref || !color) return showStatus('ERR: REF / ID Y COLOR SON OBLIGATORIOS.', 'error');
-
-      const targetKey = (state.editingColorRef || ref).toUpperCase();
-      const idx = state.glazes.findIndex(x => x.ref.toUpperCase() === targetKey);
-      if (idx >= 0) {
-        state.glazes[idx] = { ...state.glazes[idx], ref, color, provedor, tipo, hex, notas };
-      } else {
-        state.glazes.push({ ref, color, provedor, tipo, hex, stockReal: 0, stockMin: 1000, notas });
-      }
-      saveJSON(STORAGE_KEYS.glazes, state.glazes);
-      resetColorForm();
-
-      if (state.scriptUrl) {
-        await postToSheets({ action: 'color', ref, color, provedor, tipo, hex, notas });
-      }
-
-      renderColoresManager();
-      renderRegistroEnamels();
-      renderStock();
-      showStatus(`OK: COLOR GUARDADO (${ref} — ${color})`, 'ok');
-    }
-
-    // ==================== TAB 5: HISTORIAL (SALIDAS) ====================
-    function renderHistorial() {
-      document.getElementById('salidasCount').textContent = state.salidas.length;
-      const sb = document.getElementById('salidasTableBody');
-      const mobileList = document.getElementById('salidasMobileList');
-      const emptyS = document.getElementById('emptySalidasState');
-      sb.innerHTML = '';
-      mobileList.innerHTML = '';
-
-      if (state.salidas.length === 0) {
-        emptyS.classList.remove('hidden');
-        return;
-      }
-      emptyS.classList.add('hidden');
-
-      state.salidas.forEach((e, idx) => {
-        const tr = document.createElement('tr');
-        tr.className = 'hover:bg-abBg';
-        tr.innerHTML = `
-          <td class="p-2 border-r border-black/20 whitespace-nowrap">${escapeHtml(e.fecha)} ${escapeHtml(e.hora || '')}</td>
-          <td class="p-2 border-r border-black/20 whitespace-nowrap font-medium">${escapeHtml(e.ref)}</td>
-          <td class="p-2 border-r border-black/20 whitespace-nowrap">${escapeHtml(e.color)}</td>
-          <td class="p-2 border-r border-black/20 text-right">${e.cantInicial}</td>
-          <td class="p-2 border-r border-black/20 text-right">${e.cantFinal}</td>
-          <td class="p-2 border-r border-black/20 text-right">${formatNum(e.gastadaG)}g / ${Number(e.gastadaL).toFixed(2)}L</td>
-          <td class="p-2 border-r border-black/20 text-right">${e.azulejos !== '' ? e.azulejos : '-'}</td>
-          <td class="p-2 border-r border-black/20 text-right">${e.m2 !== '' ? Number(e.m2).toFixed(2) : '-'}</td>
-          <td class="p-2 border-r border-black/20">${escapeHtml(e.viscosidad || '-')}</td>
-          <td class="p-2 border-r border-black/20 whitespace-nowrap">${escapeHtml(e.proyecto)}</td>
-          <td class="p-2 border-r border-black/20">${escapeHtml(e.operador)}</td>
-          <td class="p-2 border-r border-black/20 text-center">${escapeHtml(e.sync || 'LOCAL')}</td>
-          <td class="p-2 text-center">
-            <button type="button" onclick="deleteSalida(${idx})" class="ab-btn-accent px-1.5 py-0.5 text-[10px]">×</button>
-          </td>
-        `;
-        sb.appendChild(tr);
-
-        const card = document.createElement('div');
-        card.className = 'bg-white border border-black p-2.5 space-y-1.5';
-        card.innerHTML = `
-          <div class="flex items-start justify-between gap-2">
-            <div class="flex items-center gap-2 min-w-0">
-              <span class="w-5 h-5 border border-black shrink-0" style="background-color:${escapeHtml(e.hex || '#D4D4D4')}"></span>
-              <div class="min-w-0">
-                <div class="text-[11px] font-bold uppercase truncate">${escapeHtml(e.ref)} · ${escapeHtml(e.color)}</div>
-                <div class="text-[9px] text-black/70 uppercase">${escapeHtml(e.fecha)} ${escapeHtml(e.hora || '')} · OP: ${escapeHtml(e.operador)} · ${escapeHtml(e.sync || 'LOCAL')}</div>
-              </div>
-            </div>
-            <button type="button" onclick="deleteSalida(${idx})" class="ab-btn-accent px-2 py-0.5 text-[10px] shrink-0">×</button>
-          </div>
-          <div class="grid grid-cols-3 gap-1 bg-abBg border border-black p-1.5 text-[10px]">
-            <div>
-              <div class="text-[8px] text-black/60 uppercase">GASTADO</div>
-              <div class="font-bold text-abAccent">${formatNum(e.gastadaG)}g</div>
-            </div>
-            <div>
-              <div class="text-[8px] text-black/60 uppercase">INI → FIN</div>
-              <div class="font-medium">${e.cantInicial} → ${e.cantFinal}</div>
-            </div>
-            <div class="text-right">
-              <div class="text-[8px] text-black/60 uppercase">AZUL. / M²</div>
-              <div class="font-medium">${e.azulejos !== '' ? e.azulejos : '-'} / ${e.m2 !== '' ? Number(e.m2).toFixed(2) : '-'}</div>
-            </div>
-          </div>
-          <div class="flex flex-wrap justify-between text-[10px] uppercase text-black/80">
-            <span>PROY: <b>${escapeHtml(e.proyecto)}</b></span>
-            <span>VISC: ${escapeHtml(e.viscosidad || '-')}</span>
-          </div>
-        `;
-        mobileList.appendChild(card);
-      });
-    }
-
-    function deleteSalida(idx) {
-      state.salidas.splice(idx, 1);
-      saveJSON(STORAGE_KEYS.salidas, state.salidas);
-      renderHistorial();
-      showStatus('OK: SALIDA ELIMINADA DEL HISTORIAL.', 'info');
-    }
-
-    function downloadCSV(filename, headers, rows) {
-      const esc = v => {
-        const s = String(v ?? '');
-        return (s.includes(';') || s.includes('"') || s.includes('\n')) ? `"${s.replace(/"/g, '""')}"` : s;
-      };
-      const csv = '\uFEFF' + [headers.join(';'), ...rows.map(r => r.map(esc).join(';'))].join('\r\n');
+    function exportCSV() {
+      if (!state.sessions.length) return showStatus('ERR: NO HAY SESIONES.', 'error');
+      const headers = ['ID','Fecha','Operador','Proyecto','Programa','Horno','Presion Gral','Pistola','Boquilla','Caudal Aguja','Palmito','Bomba','Regulador','Llave','Retorno','Z','F','Spacing','Pre Ini','Post Ini','Pre Fin','Post Fin','Color','Capas','Viscosidad','Notas'];
+      const rows = state.sessions.map(s => [
+        s.id, s.fecha, s.operador, s.proyecto, s.programa, s.programaHorno,
+        s.presionGeneral, s.pistola, s.boquilla, s.caudalAguja, s.palmito,
+        s.bomba, s.reguladorPresion, s.llavePaso, s.retorno,
+        s.alturaZ, s.velocidadF, s.spacing, s.preDelayIni, s.postDelayIni, s.preDelayFin, s.postDelayFin,
+        s.esmalteColor, s.capas, s.viscosidad, s.notas
+      ]);
+      const csv = '\uFEFF' + [headers.join(';'), ...rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(';'))].join('\r\n');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = filename;
+      a.download = `LAEL_Maquina_${new Date().toISOString().slice(0, 10)}.csv`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
+      showStatus('OK: CSV EXPORTADO.', 'ok');
     }
 
-    function exportSalidasCSV() {
-      if (state.salidas.length === 0) return showStatus('ERR: NO HAY SALIDAS PARA EXPORTAR.', 'error');
-      const headers = ['Fecha', 'Ref / Id', 'Color', 'Cantidad inicial G', 'Cantidad final G', 'Cantidad gastada G', 'Cantidad gastada L', 'Azulejos pintados', 'm2 Pintado', 'Viscosidad', 'Proyecto', 'Operador'];
-      const rows = state.salidas.map(e => [
-        e.fecha, e.ref, e.color, e.cantInicial, e.cantFinal, e.gastadaG,
-        String(Number(e.gastadaL).toFixed(2)).replace('.', ','), e.azulejos,
-        e.m2 === '' ? '' : String(Number(e.m2).toFixed(2)).replace('.', ','),
-        e.viscosidad, e.proyecto, e.operador
-      ]);
-      downloadCSV(`LAEL_Salidas_${new Date().toISOString().slice(0, 10)}.csv`, headers, rows);
-      showStatus('OK: CSV DE SALIDAS EXPORTADO.', 'ok');
+    // ==================== TAB 5: HORNO ====================
+    function initHornoSteps(stepsData = null) {
+      const tbody = document.getElementById('hornoStepsBody');
+      if (!tbody) return;
+      tbody.innerHTML = '';
+      if (Array.isArray(stepsData) && stepsData.length > 0) {
+        stepsData.forEach((st, i) => addHornoStepRow(i + 1, st.rampa, st.tempProg, st.tempReal));
+      } else {
+        for (let i = 1; i <= 8; i++) addHornoStepRow(i, '', '', '');
+      }
     }
 
-    // ==================== TAB 6: CONFIG & SHEETS API ====================
+    function addHornoStepRow(num = null, rampa = '', tempProg = '', tempReal = '') {
+      const tbody = document.getElementById('hornoStepsBody');
+      if (!tbody) return;
+      const stepNum = num || (tbody.children.length + 1);
+      const tr = document.createElement('tr');
+      tr.className = 'horno-step-row';
+      tr.innerHTML = `
+        <td class="p-1.5 border-r border-black/20 text-center font-bold bg-abBg step-num">${stepNum}</td>
+        <td class="p-1 border-r border-black/20"><input type="text" class="ab-input py-1 px-1.5 text-[10px] step-rampa" value="${escapeHtml(rampa)}" placeholder="min"></td>
+        <td class="p-1 border-r border-black/20"><input type="number" inputmode="decimal" step="1" class="ab-input py-1 px-1.5 text-[10px] step-temp-prog" value="${escapeHtml(tempProg)}" placeholder="°C"></td>
+        <td class="p-1 border-r border-black/20"><input type="number" inputmode="decimal" step="1" class="ab-input py-1 px-1.5 text-[10px] step-temp-real" value="${escapeHtml(tempReal)}" placeholder="°C"></td>
+        <td class="p-1 text-center"><button type="button" onclick="removeHornoStepRow(this)" class="ab-btn px-1.5 py-0.5 text-[10px]">×</button></td>
+      `;
+      tbody.appendChild(tr);
+      renumberHornoSteps();
+    }
+
+    function removeHornoStepRow(btn) {
+      const tbody = document.getElementById('hornoStepsBody');
+      if (!tbody || tbody.children.length <= 1) return;
+      btn.closest('tr').remove();
+      renumberHornoSteps();
+    }
+
+    function renumberHornoSteps() {
+      document.querySelectorAll('#hornoStepsBody .horno-step-row').forEach((row, i) => {
+        const cell = row.querySelector('.step-num');
+        if (cell) cell.textContent = String(i + 1);
+      });
+    }
+
+    function renderHornoSelectInSession() {
+      const sel = document.getElementById('inProgramaHorno');
+      if (!sel) return;
+      const prev = sel.value;
+      sel.innerHTML = '<option value="">SIN PERFIL DE HORNO</option>';
+      state.hornos.forEach(h => {
+        const opt = document.createElement('option');
+        opt.value = h.nombre;
+        opt.textContent = h.nombre;
+        sel.appendChild(opt);
+      });
+      if (prev) sel.value = prev;
+    }
+
+    function saveHornoProfile() {
+      const nombre = document.getElementById('hornoNombre').value.trim().toUpperCase();
+      if (!nombre) return showStatus('ERR: ESCRIBE UN NOMBRE PARA EL PROGRAMA DEL HORNO.', 'error');
+
+      const steps = Array.from(document.querySelectorAll('#hornoStepsBody .horno-step-row')).map(row => ({
+        rampa: row.querySelector('.step-rampa').value.trim(),
+        tempProg: row.querySelector('.step-temp-prog').value.trim(),
+        tempReal: row.querySelector('.step-temp-real').value.trim()
+      }));
+
+      const profile = {
+        nombre,
+        fecha: document.getElementById('hornoFecha').value || new Date().toISOString().slice(0, 10),
+        horaActiva: document.getElementById('hornoHoraActiva').value,
+        temporizador: document.getElementById('hornoTemporizador').value.trim(),
+        horaArranque: document.getElementById('hornoHoraArranque').value,
+        steps,
+        conos: document.getElementById('hornoConos').value.trim(),
+        tempMaxReal: document.getElementById('hornoTempMaxReal').value.trim(),
+        tempTaller: document.getElementById('hornoTempTaller').value.trim(),
+        notas: document.getElementById('hornoNotas').value.trim()
+      };
+
+      const existingIdx = state.hornos.findIndex(h => h.nombre.toUpperCase() === nombre);
+      if (existingIdx >= 0) state.hornos[existingIdx] = profile;
+      else state.hornos.unshift(profile);
+
+      saveHornosLocal();
+      renderHornoSelectInSession();
+      renderHornoProfiles();
+      showStatus(`OK: PERFIL DE HORNO "${nombre}" GUARDADO.`, 'ok');
+    }
+
+    function loadHornoProfile(idx) {
+      const h = state.hornos[idx];
+      if (!h) return;
+      document.getElementById('hornoNombre').value = h.nombre || '';
+      document.getElementById('hornoFecha').value = h.fecha || new Date().toISOString().slice(0, 10);
+      document.getElementById('hornoHoraActiva').value = h.horaActiva || '';
+      document.getElementById('hornoTemporizador').value = h.temporizador || '';
+      document.getElementById('hornoHoraArranque').value = h.horaArranque || '';
+      initHornoSteps(h.steps);
+      document.getElementById('hornoConos').value = h.conos || '';
+      document.getElementById('hornoTempMaxReal').value = h.tempMaxReal || '';
+      document.getElementById('hornoTempTaller').value = h.tempTaller || '';
+      document.getElementById('hornoNotas').value = h.notas || '';
+      showStatus(`OK: PERFIL "${h.nombre}" CARGADO.`, 'info');
+    }
+
+    function deleteHornoProfile(idx) {
+      state.hornos.splice(idx, 1);
+      saveHornosLocal();
+      renderHornoSelectInSession();
+      renderHornoProfiles();
+      showStatus('OK: PERFIL DE HORNO ELIMINADO.', 'info');
+    }
+
+    function renderHornoProfiles() {
+      const list = document.getElementById('hornoProfilesList');
+      const empty = document.getElementById('hornoProfilesEmpty');
+      if (!list || !empty) return;
+      list.innerHTML = '';
+      if (!state.hornos.length) {
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+      state.hornos.forEach((h, idx) => {
+        const card = document.createElement('div');
+        card.className = 'bg-white border border-black p-2.5 space-y-1.5';
+        card.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="text-[11px] font-bold uppercase">
+              <span class="bg-abAccent border border-black px-1.5 py-0.5 mr-1.5">${escapeHtml(h.nombre)}</span>
+              <span class="text-black/70 text-[10px] font-normal">${escapeHtml(h.fecha || '')} · ${Array.isArray(h.steps) ? h.steps.length : 0} PASOS</span>
+            </div>
+            <div class="flex items-center gap-1">
+              <button type="button" onclick="loadHornoProfile(${idx})" class="ab-btn px-2.5 py-1 text-[10px] uppercase">CARGAR / EDITAR</button>
+              <button type="button" onclick="deleteHornoProfile(${idx})" class="ab-btn px-2 py-1 text-[10px] uppercase">×</button>
+            </div>
+          </div>
+          <div class="text-[10px] uppercase text-black/80 bg-abBg border border-black/30 px-2 py-1">
+            CONOS: <b>${escapeHtml(h.conos || '-')}</b> |
+            T. MAX REAL: <b>${escapeHtml(h.tempMaxReal || '-')}°C</b> |
+            T. TALLER: <b>${escapeHtml(h.tempTaller || '-')}°C</b>
+          </div>
+        `;
+        list.appendChild(card);
+      });
+    }
+
+    // ==================== CONFIG ====================
     function saveConfigUrl() {
-      const url = document.getElementById('configScriptUrl').value.trim();
-      state.scriptUrl = url;
-      try { localStorage.setItem(STORAGE_KEYS.scriptUrl, url); } catch {}
+      state.scriptUrl = document.getElementById('configScriptUrl').value.trim();
+      try { localStorage.setItem(STORAGE_KEYS.scriptUrl, state.scriptUrl); } catch {}
       updateSyncIndicator();
-      showStatus(url ? 'OK: URL /EXEC GUARDADA.' : 'URL ELIMINADA.', 'ok');
+      showStatus(state.scriptUrl ? 'OK: URL GUARDADA.' : 'URL DESCONECTADA.', 'ok');
     }
 
     function clearConfigUrl() {
@@ -2132,54 +1563,19 @@
       saveConfigUrl();
     }
 
-    async function postToSheets(payload) {
+    async function syncColorsFromInventory() {
+      showStatus('SINCRONIZANDO COLORES...', 'info');
       try {
-        await fetch(state.scriptUrl, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        });
-        return true;
-      } catch {
-        return false;
-      }
-    }
-
-    async function syncFromSheets() {
-      if (!state.scriptUrl) return showStatus('ERR: GUARDA PRIMERO UNA URL /EXEC.', 'error');
-      showStatus('SINCRONIZANDO DESDE GOOGLE SHEETS...', 'info');
-      try {
-        const res = await fetch(state.scriptUrl, { method: 'GET' });
+        const res = await fetch(INVENTORY_SCRIPT_URL);
         const data = await res.json();
-        if (data && Array.isArray(data.colores) && data.colores.length > 0) {
-          state.glazes = data.colores.map(c => ({
-            ref: String(c.ref || '').trim(),
-            color: String(c.color || '').trim(),
-            provedor: String(c.provedor || '').trim(),
-            tipo: String(c.tipo || 'FONDO').trim().toUpperCase(),
-            hex: normalizeHex(c.hex),
-            stockReal: Number(c.stockReal) || 0,
-            stockMin: Number(c.stockMin) || 1000,
-            notas: String(c.notas || '').trim()
-          })).filter(c => c.ref && c.color);
-          saveJSON(STORAGE_KEYS.glazes, state.glazes);
-          renderRegistroEnamels();
-          renderStock();
-          renderColoresManager();
-          showStatus(`OK: ${state.glazes.length} ESMALTES SINCRONIZADOS.`, 'ok');
-        } else {
-          showStatus('AVISO: RESPUESTA SIN COLORES.', 'error');
+        if (data && Array.isArray(data.colores) && data.colores.length) {
+          state.colors = data.colores.map(c => ({ ref: c.ref, color: c.color, hex: c.hex || '#FFFFFF' }));
+          populateColorSelect();
+          showStatus(`OK: ${state.colors.length} COLORES ACTUALIZADOS.`, 'ok');
         }
       } catch {
-        showStatus('ERR: NO SE PUDO CONECTAR CON GOOGLE SHEETS.', 'error');
+        showStatus('ERR: NO SE PUDO CONECTAR CON INVENTARIO.', 'error');
       }
-    }
-
-    // ==================== UTILS ====================
-    function formatNum(n) {
-      const v = Number(n) || 0;
-      return Number.isInteger(v) ? String(v) : v.toFixed(1);
     }
 
     function escapeHtml(str) {
